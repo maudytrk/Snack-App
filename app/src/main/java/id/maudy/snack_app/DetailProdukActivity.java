@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.util.Base64;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -23,21 +24,24 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import id.maudy.snack_app.R;
 
 public class DetailProdukActivity extends AppCompatActivity {
 
     private ImageView imgGambar;
-    private TextView tvHarga, tvNama, tvKategori, tvDeskripsi, tvBadgeSoldOut, tvProdukHabisText;
+    private TextView tvHarga, tvNama, tvKategori, tvDeskripsi, tvBadgeSoldOut, tvProdukHabisText, tvStok;
     private LinearLayout llPenjualLayout, llPembeliLayout;
-    private Button btnHapus, btnSoldOut, btnChatPenjual;
+    private Button btnHapus, btnSoldOut, btnChatPenjual, btnBeli, btnAdminHapus;
 
     private DatabaseReference databaseRoot;
-    private DatabaseReference produkRef, userRef;
+    private DatabaseReference produkRef, userRef, mChatRoomsRef;
     private FirebaseAuth mAuth;
-    private ValueEventListener detailProdukListener; // Disimpan ke variabel agar bisa dilepas saat activity ditutup
+    private ValueEventListener detailProdukListener;
 
-    private String idProduk, idPenjual, namaPenjual, currentUid;
+    private String idProduk, idPenjual, namaPenjual, currentUid, userRole;
     private Produk produkSakarang;
 
     @Override
@@ -45,18 +49,15 @@ public class DetailProdukActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_detail_produk);
 
-        // Inisialisasi Firebase Komponen
         mAuth = FirebaseAuth.getInstance();
         currentUid = (mAuth.getCurrentUser() != null) ? mAuth.getCurrentUser().getUid() : "";
 
-        // PENGUNCIAN LINK DATABASE REGIONAL ASIA AGAR TIDAK FREEZE / STUCK TIMEOUT
         String URL_DATABASE = "https://snack-app-d6ffc-default-rtdb.asia-southeast1.firebasedatabase.app/";
         databaseRoot = FirebaseDatabase.getInstance(URL_DATABASE).getReference();
+        mChatRoomsRef = databaseRoot.child("ChatRooms");
 
-        // Tangkap ID Produk dari intent pelempar (Home/Explore Fragment)
         idProduk = getIntent().getStringExtra("ID_PRODUK");
 
-        // Inisialisasi View Komponen UI
         imgGambar = findViewById(R.id.imgDetailGambar);
         tvHarga = findViewById(R.id.tvDetailHarga);
         tvNama = findViewById(R.id.tvDetailNama);
@@ -64,6 +65,7 @@ public class DetailProdukActivity extends AppCompatActivity {
         tvDeskripsi = findViewById(R.id.tvDetailDeskripsi);
         tvBadgeSoldOut = findViewById(R.id.tvDetailBadgeSoldOut);
         tvProdukHabisText = findViewById(R.id.tvDetailProdukHabis);
+        tvStok = findViewById(R.id.tvDetailStok);
 
         llPenjualLayout = findViewById(R.id.llAksiPenjual);
         llPembeliLayout = findViewById(R.id.llAksiPembeli);
@@ -71,23 +73,61 @@ public class DetailProdukActivity extends AppCompatActivity {
         btnHapus = findViewById(R.id.btnDetailHapus);
         btnSoldOut = findViewById(R.id.btnDetailSoldOut);
         btnChatPenjual = findViewById(R.id.btnDetailChatPenjual);
+        btnBeli = findViewById(R.id.btnDetailBeli);
+        btnAdminHapus = findViewById(R.id.btnAdminHapus);
 
         if (idProduk != null) {
             produkRef = databaseRoot.child("Produk").child(idProduk);
-            ambilDetailProduk();
+            checkUserRoleAndFetchProduk();
         } else {
             Toast.makeText(this, "ID Produk tidak valid", Toast.LENGTH_SHORT).show();
             finish();
         }
 
-        // Aksi Tombol 1: Penjual Klik Set Sold Out
         btnSoldOut.setOnClickListener(v -> setProdukSoldOut());
-
-        // Aksi Tombol 2: Penjual Klik Hapus Produk
         btnHapus.setOnClickListener(v -> konfirmasiHapusProduk());
-
-        // Aksi Tombol 3: Pembeli Klik Chat Penjual
         btnChatPenjual.setOnClickListener(v -> bukaRoomChatWhatsAppStyle());
+
+        btnBeli.setOnClickListener(v -> {
+            if (mAuth.getCurrentUser() == null) {
+                Toast.makeText(this, "Silakan login untuk membeli", Toast.LENGTH_SHORT).show();
+                startActivity(new Intent(this, LoginActivity.class));
+                return;
+            }
+            if (produkSakarang != null) {
+                if (produkSakarang.getStok() <= 0) {
+                    Toast.makeText(this, "Produk habis terjual", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                Intent intent = new Intent(DetailProdukActivity.this, CheckoutActivity.class);
+                intent.putExtra("ID_PRODUK", idProduk);
+                intent.putExtra("NAMA_PRODUK", produkSakarang.getNama());
+                intent.putExtra("HARGA_DISPLAY", produkSakarang.getHarga());
+                intent.putExtra("HARGA_ASLI", produkSakarang.getHargaAsli());
+                intent.putExtra("ID_PENJUAL", idPenjual);
+                startActivity(intent);
+            }
+        });
+        
+        if (btnAdminHapus != null) {
+            btnAdminHapus.setOnClickListener(v -> showDialogHapusAdmin());
+        }
+    }
+
+    private void checkUserRoleAndFetchProduk() {
+        if (!currentUid.isEmpty()) {
+            databaseRoot.child("Users").child(currentUid).child("role").addListenerForSingleValueEvent(new ValueEventListener() {
+                @Override
+                public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    userRole = snapshot.getValue(String.class);
+                    ambilDetailProduk();
+                }
+                @Override
+                public void onCancelled(@NonNull DatabaseError error) {}
+            });
+        } else {
+            ambilDetailProduk();
+        }
     }
 
     private void ambilDetailProduk() {
@@ -100,13 +140,15 @@ public class DetailProdukActivity extends AppCompatActivity {
                 if (produkSakarang != null) {
                     idPenjual = produkSakarang.getIdPenjual();
 
-                    // Isi komponen teks data produk
                     tvNama.setText(produkSakarang.getNama());
                     tvHarga.setText("Rp " + produkSakarang.getHarga());
                     tvKategori.setText("Kategori: " + produkSakarang.getKategori());
                     tvDeskripsi.setText(produkSakarang.getDeskripsi());
+                    
+                    if (tvStok != null) {
+                        tvStok.setText("Stok: " + produkSakarang.getStok());
+                    }
 
-                    // Ambil string gambar Base64 gratisan lalu konversi ke Bitmap
                     String base64Image = produkSakarang.getGambarBase64();
                     if (base64Image != null && !base64Image.isEmpty()) {
                         try {
@@ -118,22 +160,17 @@ public class DetailProdukActivity extends AppCompatActivity {
                         }
                     }
 
-                    // Ambil Nama Penjual secara asinkronus dari node Users
                     if (idPenjual != null) {
                         ambilNamaPenjual(idPenjual);
                     }
 
-                    // Penentuan Hak Akses Interface
                     aturTampilanAksiBawah(produkSakarang.getStatus());
                 }
             }
 
             @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                Toast.makeText(DetailProdukActivity.this, "Gagal mengambil detail: " + error.getMessage(), Toast.LENGTH_SHORT).show();
-            }
+            public void onCancelled(@NonNull DatabaseError error) {}
         };
-
         produkRef.addValueEventListener(detailProdukListener);
     }
 
@@ -145,8 +182,6 @@ public class DetailProdukActivity extends AppCompatActivity {
                 if (isFinishing()) return;
                 if (snapshot.exists()) {
                     namaPenjual = snapshot.child("nama").getValue(String.class);
-                } else {
-                    namaPenjual = "Penjual Camilan";
                 }
             }
             @Override
@@ -155,41 +190,43 @@ public class DetailProdukActivity extends AppCompatActivity {
     }
 
     private void aturTampilanAksiBawah(String status) {
-        // Cek apakah produk ini berstatus Sold Out secara umum
-        if ("Sold Out".equalsIgnoreCase(status)) {
+        if ("Sold Out".equalsIgnoreCase(status) || (produkSakarang != null && produkSakarang.getStok() <= 0)) {
             tvBadgeSoldOut.setVisibility(View.VISIBLE);
         } else {
             tvBadgeSoldOut.setVisibility(View.GONE);
         }
 
-        // Kondisi A: Jika pengakses ADALAH Pemilik Produk (Penjual)
         if (currentUid.equals(idPenjual)) {
             llPenjualLayout.setVisibility(View.VISIBLE);
             llPembeliLayout.setVisibility(View.GONE);
+            if (btnAdminHapus != null) btnAdminHapus.setVisibility(View.GONE);
 
-            // Jika sudah terlanjur sold out, matikan tombol set sold out agar tidak mubazir diklik
-            if ("Sold Out".equalsIgnoreCase(status)) {
+            if ("Sold Out".equalsIgnoreCase(status) || (produkSakarang != null && produkSakarang.getStok() <= 0)) {
                 btnSoldOut.setEnabled(false);
-                btnSoldOut.setText("SUDAH SOLD OUT");
+                btnSoldOut.setText("SOLD OUT");
                 btnSoldOut.setBackgroundTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.GRAY));
             } else {
                 btnSoldOut.setEnabled(true);
-                btnSoldOut.setText("SET SOLD OUT");
+                btnSoldOut.setText("SOLD OUT");
                 btnSoldOut.setBackgroundTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#607D8B")));
             }
-        }
-        // Kondisi B: Jika pengakses ADALAH Calon Pembeli (Bukan Pemilik) / Tamu
-        else {
+        } else {
             llPenjualLayout.setVisibility(View.GONE);
             llPembeliLayout.setVisibility(View.VISIBLE);
+            
+            if ("admin".equals(userRole)) {
+                if (btnAdminHapus != null) btnAdminHapus.setVisibility(View.VISIBLE);
+            } else {
+                if (btnAdminHapus != null) btnAdminHapus.setVisibility(View.GONE);
+            }
 
-            if ("Sold Out".equalsIgnoreCase(status)) {
-                // Tampilkan teks info "Produk Habis" jika penjual mengeset sold out
+            if ("Sold Out".equalsIgnoreCase(status) || (produkSakarang != null && produkSakarang.getStok() <= 0)) {
                 btnChatPenjual.setVisibility(View.GONE);
+                btnBeli.setVisibility(View.GONE);
                 tvProdukHabisText.setVisibility(View.VISIBLE);
             } else {
-                // Tampilkan tombol chat penjual jika status "Tersedia"
                 btnChatPenjual.setVisibility(View.VISIBLE);
+                btnBeli.setVisibility(View.VISIBLE);
                 tvProdukHabisText.setVisibility(View.GONE);
             }
         }
@@ -198,24 +235,18 @@ public class DetailProdukActivity extends AppCompatActivity {
     private void setProdukSoldOut() {
         if (produkRef != null) {
             produkRef.child("status").setValue("Sold Out")
-                    .addOnSuccessListener(aVoid -> Toast.makeText(DetailProdukActivity.this, "Produk berhasil diset Sold Out!", Toast.LENGTH_SHORT).show())
-                    .addOnFailureListener(e -> Toast.makeText(DetailProdukActivity.this, "Gagal memperbarui status: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                    .addOnSuccessListener(aVoid -> Toast.makeText(DetailProdukActivity.this, "Produk diset Sold Out", Toast.LENGTH_SHORT).show());
         }
     }
 
     private void konfirmasiHapusProduk() {
         new AlertDialog.Builder(this)
                 .setTitle("Hapus Produk")
-                .setMessage("Apakah Anda yakin ingin menghapus iklan camilan ini secara permanen?")
-                .setPositiveButton("Ya, Hapus", (dialog, which) -> {
+                .setMessage("Hapus iklan ini?")
+                .setPositiveButton("Hapus", (dialog, which) -> {
                     if (produkRef != null) {
                         produkRef.removeValue().addOnCompleteListener(task -> {
-                            if (task.isSuccessful()) {
-                                Toast.makeText(DetailProdukActivity.this, "Produk berhasil dihapus!", Toast.LENGTH_SHORT).show();
-                                finish(); // Tutup halaman detail dan kembali ke katalog utama
-                            } else {
-                                Toast.makeText(DetailProdukActivity.this, "Gagal menghapus produk", Toast.LENGTH_SHORT).show();
-                            }
+                            if (task.isSuccessful()) finish();
                         });
                     }
                 })
@@ -223,38 +254,73 @@ public class DetailProdukActivity extends AppCompatActivity {
                 .show();
     }
 
+    private void showDialogHapusAdmin() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Hapus Postingan Penjual");
+
+        final EditText input = new EditText(this);
+        input.setHint("Masukkan alasan penghapusan...");
+        builder.setView(input);
+
+        builder.setPositiveButton("Hapus & Kirim Chat", (dialog, which) -> {
+            String alasan = input.getText().toString().trim();
+            if (alasan.isEmpty()) {
+                Toast.makeText(this, "Alasan harus diisi", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            prosesHapusAdmin(alasan);
+        });
+        builder.setNegativeButton("Batal", null);
+        builder.show();
+    }
+
+    private void prosesHapusAdmin(String alasan) {
+        if (produkSakarang == null) return;
+        String pesan = "Postingan produk Anda \"" + produkSakarang.getNama() + "\" telah dihapus oleh Admin.\nAlasan: " + alasan;
+        
+        produkRef.removeValue().addOnCompleteListener(task -> {
+            if (task.isSuccessful()) {
+                kirimPesanOtomatis(idPenjual, pesan);
+                Toast.makeText(DetailProdukActivity.this, "Postingan berhasil dihapus", Toast.LENGTH_SHORT).show();
+                finish();
+            }
+        });
+    }
+
+    private void kirimPesanOtomatis(String targetUid, String pesan) {
+        if (currentUid.isEmpty()) return;
+
+        String roomId = currentUid.compareTo(targetUid) < 0 ? currentUid + "_" + targetUid : targetUid + "_" + currentUid;
+        String messageId = mChatRoomsRef.child(roomId).child("messages").push().getKey();
+        
+        Message msg = new Message(messageId, currentUid, pesan, System.currentTimeMillis());
+        
+        if (messageId != null) {
+            mChatRoomsRef.child(roomId).child("messages").child(messageId).setValue(msg);
+            Map<String, Object> chatInfo = new HashMap<>();
+            chatInfo.put("lastMessage", pesan);
+            chatInfo.put("timestamp", System.currentTimeMillis());
+            mChatRoomsRef.child(roomId).updateChildren(chatInfo);
+        }
+    }
+
     private void bukaRoomChatWhatsAppStyle() {
-        // Jika pembeli belum login, tidak boleh mengirimkan pesan
         if (mAuth.getCurrentUser() == null) {
-            Toast.makeText(this, "Anda wajib login akun terlebih dahulu untuk chat penjual!", Toast.LENGTH_LONG).show();
             startActivity(new Intent(this, LoginActivity.class));
             return;
         }
-
-        if (idPenjual == null) {
-            Toast.makeText(this, "Data penjual belum siap, silakan coba lagi", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        // Rumus Unik ID Kamar Obrolan Terpadu Alfabetis agar halaman chat tidak double (WhatsApp Concept)
-        String generatedRoomId;
-        if (currentUid.compareTo(idPenjual) < 0) {
-            generatedRoomId = currentUid + "_" + idPenjual;
-        } else {
-            generatedRoomId = idPenjual + "_" + currentUid;
-        }
-
+        if (idPenjual == null) return;
+        String generatedRoomId = (currentUid.compareTo(idPenjual) < 0) ? currentUid + "_" + idPenjual : idPenjual + "_" + currentUid;
         Intent intent = new Intent(DetailProdukActivity.this, RoomChatActivity.class);
         intent.putExtra("ROOM_ID", generatedRoomId);
         intent.putExtra("LAWAN_ID", idPenjual);
-        intent.putExtra("LAWAN_NAMA", namaPenjual != null ? namaPenjual : "Penjual Camilan");
+        intent.putExtra("LAWAN_NAMA", namaPenjual != null ? namaPenjual : "Penjual");
         startActivity(intent);
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        // OPTIMASI PENYELAMAT MEMORI: Lepaskan listener realtime saat halaman ditutup/di-back oleh user
         if (produkRef != null && detailProdukListener != null) {
             produkRef.removeEventListener(detailProdukListener);
         }

@@ -11,8 +11,10 @@ import android.util.Base64;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -38,13 +40,15 @@ import id.maudy.snack_app.R;
 public class ProfilFragment extends Fragment {
 
     private ImageView imgFoto;
-    private TextView tvNama, tvNim, tvEmail;
+    private TextView tvNama, tvNim, tvEmail, tvStatusRole;
     private ImageButton btnPengaturan;
+    private Button btnAdminPanel, btnRiwayatPesanan, btnKelolaProduk, btnPesananMasuk;
+    private LinearLayout layoutMenuPenjual;
     private ProgressBar progressBar;
 
     private FirebaseAuth mAuth;
     private DatabaseReference userRef;
-    private ValueEventListener profilListener; // Disimpan agar bisa dilepas dengan aman saat pindah tab
+    private ValueEventListener profilListener;
     private String currentUid;
     private ActivityResultLauncher<Intent> profilImageLauncher;
 
@@ -57,7 +61,6 @@ public class ProfilFragment extends Fragment {
         super.onCreate(savedInstanceState);
         mAuth = FirebaseAuth.getInstance();
 
-        // Inisialisasi Launcher Pemilihan Foto dari Galeri Smartphone
         profilImageLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
@@ -69,13 +72,9 @@ public class ProfilFragment extends Fragment {
                             Bitmap originalBitmap = BitmapFactory.decodeStream(inputStream);
 
                             if (originalBitmap != null) {
-                                // Tampilkan langsung di antarmuka lokal
                                 imgFoto.setImageBitmap(originalBitmap);
-
-                                // Mengubah bitmap menjadi teks Base64 murah meriah tanpa Storage berbayar
                                 String base64ImageString = encodeImageToBase64(originalBitmap);
 
-                                // Simpan String Gambar baru ke Firebase Realtime Database
                                 if (currentUid != null && userRef != null) {
                                     userRef.child("fotoBase64").setValue(base64ImageString)
                                             .addOnSuccessListener(aVoid -> {
@@ -90,12 +89,8 @@ public class ProfilFragment extends Fragment {
                                             });
                                 }
                             }
-
                         } catch (Exception e) {
                             e.printStackTrace();
-                            if (isAdded() && getContext() != null) {
-                                Toast.makeText(getContext(), "Gagal memproses gambar", Toast.LENGTH_SHORT).show();
-                            }
                         }
                     }
                 }
@@ -111,36 +106,61 @@ public class ProfilFragment extends Fragment {
         tvNama = view.findViewById(R.id.tvProfilNama);
         tvNim = view.findViewById(R.id.tvProfilNim);
         tvEmail = view.findViewById(R.id.tvProfilEmail);
+        tvStatusRole = view.findViewById(R.id.tvProfilStatusRole);
         btnPengaturan = view.findViewById(R.id.btnProfilPengaturan);
+        btnAdminPanel = view.findViewById(R.id.btnAdminPanel);
+        btnRiwayatPesanan = view.findViewById(R.id.btnRiwayatPesanan);
+        btnKelolaProduk = view.findViewById(R.id.btnKelolaProduk);
+        btnPesananMasuk = view.findViewById(R.id.btnPesananMasuk);
+        layoutMenuPenjual = view.findViewById(R.id.layoutMenuPenjual);
         progressBar = view.findViewById(R.id.progressProfil);
 
-        // PENGUNCIAN LINK DATABASE REGIONAL ASIA AGAR TIDAK FREEZE / STUCK TIMEOUT
         String URL_DATABASE = "https://snack-app-d6ffc-default-rtdb.asia-southeast1.firebasedatabase.app/";
 
         if (mAuth.getCurrentUser() != null) {
             currentUid = mAuth.getCurrentUser().getUid();
             userRef = FirebaseDatabase.getInstance(URL_DATABASE).getReference("Users").child(currentUid);
             loadDataProfilMahasiswa();
-        } else {
-            tvNama.setText("Tamu (Belum Login)");
-            tvNim.setText("NIM: -");
-            tvEmail.setText("Email: -");
         }
 
-        // Event Klik Gambar untuk Mengubah Foto Profil
         imgFoto.setOnClickListener(v -> {
             if (mAuth.getCurrentUser() != null) {
                 Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
                 profilImageLauncher.launch(intent);
-            } else {
-                Toast.makeText(getActivity(), "Silakan login untuk memodifikasi profil", Toast.LENGTH_SHORT).show();
             }
         });
 
-        // Event Klik Tombol Pengaturan menuju PengaturanActivity
         btnPengaturan.setOnClickListener(v -> {
             if (getActivity() != null) {
                 Intent intent = new Intent(getActivity(), PengaturanActivity.class);
+                startActivity(intent);
+            }
+        });
+
+        btnAdminPanel.setOnClickListener(v -> {
+            if (getActivity() != null) {
+                Intent intent = new Intent(getActivity(), AdminActivity.class);
+                startActivity(intent);
+            }
+        });
+
+        btnRiwayatPesanan.setOnClickListener(v -> {
+            if (getActivity() != null) {
+                Intent intent = new Intent(getActivity(), RiwayatTransaksiActivity.class);
+                startActivity(intent);
+            }
+        });
+
+        btnKelolaProduk.setOnClickListener(v -> {
+            if (getActivity() != null) {
+                Intent intent = new Intent(getActivity(), KelolaProdukActivity.class);
+                startActivity(intent);
+            }
+        });
+
+        btnPesananMasuk.setOnClickListener(v -> {
+            if (getActivity() != null) {
+                Intent intent = new Intent(getActivity(), PesananMasukActivity.class);
                 startActivity(intent);
             }
         });
@@ -153,27 +173,41 @@ public class ProfilFragment extends Fragment {
         profilListener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (!isAdded() || getContext() == null) return; // Mencegah crash jika fragment dihancurkan di tengah jalan
+                if (!isAdded() || getContext() == null) return;
 
                 progressBar.setVisibility(View.GONE);
                 if (snapshot.exists()) {
-                    String nama = snapshot.child("nama").getValue(String.class);
-                    String nim = snapshot.child("nim").getValue(String.class);
-                    String email = snapshot.child("email").getValue(String.class);
-                    String base64Photo = snapshot.child("fotoBase64").getValue(String.class);
+                    User user = snapshot.getValue(User.class);
+                    if (user != null) {
+                        tvNama.setText(user.nama);
+                        tvNim.setText(getString(R.string.label_nim, user.nim));
+                        tvEmail.setText(getString(R.string.label_email, user.email));
 
-                    tvNama.setText(nama != null ? nama : "User Camilan");
-                    tvNim.setText("NIM: " + (nim != null ? nim : "-"));
-                    tvEmail.setText("Email: " + (email != null ? email : "-"));
+                        if ("admin".equals(user.role)) {
+                            tvStatusRole.setText("Status: Administrator");
+                            tvStatusRole.setTextColor(0xFF2196F3);
+                            btnAdminPanel.setVisibility(View.VISIBLE);
+                            layoutMenuPenjual.setVisibility(View.GONE);
+                        } else if (user.isSellerConfirmed) {
+                            tvStatusRole.setText("Status: Penjual Terverifikasi");
+                            tvStatusRole.setTextColor(0xFF4CAF50);
+                            btnAdminPanel.setVisibility(View.GONE);
+                            layoutMenuPenjual.setVisibility(View.VISIBLE);
+                        } else {
+                            tvStatusRole.setText("Status: Pengguna Biasa");
+                            tvStatusRole.setTextColor(0xFFFF9800);
+                            btnAdminPanel.setVisibility(View.GONE);
+                            layoutMenuPenjual.setVisibility(View.GONE);
+                        }
 
-                    // Dekode Teks Base64 kembali menjadi Objek Bitmap jika ada datanya
-                    if (base64Photo != null && !base64Photo.isEmpty()) {
-                        try {
-                            byte[] decodedBytes = Base64.decode(base64Photo, Base64.DEFAULT);
-                            Bitmap bitmap = BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.length);
-                            imgFoto.setImageBitmap(bitmap);
-                        } catch (Exception e) {
-                            imgFoto.setImageResource(android.R.drawable.ic_menu_myplaces);
+                        if (user.fotoBase64 != null && !user.fotoBase64.isEmpty()) {
+                            try {
+                                byte[] decodedBytes = Base64.decode(user.fotoBase64, Base64.DEFAULT);
+                                Bitmap bitmap = BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.length);
+                                imgFoto.setImageBitmap(bitmap);
+                            } catch (Exception e) {
+                                imgFoto.setImageResource(android.R.drawable.ic_menu_myplaces);
+                            }
                         }
                     }
                 }
@@ -181,24 +215,16 @@ public class ProfilFragment extends Fragment {
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                if (isAdded() && getContext() != null) {
-                    progressBar.setVisibility(View.GONE);
-                    Toast.makeText(getContext(), "Gagal mengambil data: " + error.getMessage(), Toast.LENGTH_SHORT).show();
-                }
+                if (isAdded()) progressBar.setVisibility(View.GONE);
             }
         };
 
         userRef.addValueEventListener(profilListener);
     }
 
-    /**
-     * Memproses gambar menjadi Base64 berukuran kecil agar database tetap responsif dan lancar
-     */
     private String encodeImageToBase64(Bitmap bitmap) {
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-
-        // Downscale dimensi gambar jika terlalu besar untuk batasan string database
-        int maxDimension = 400; // Cukup 400px untuk resolusi foto profil bulat kecil
+        int maxDimension = 400;
         int width = bitmap.getWidth();
         int height = bitmap.getHeight();
         if (width > maxDimension || height > maxDimension) {
@@ -212,8 +238,6 @@ public class ProfilFragment extends Fragment {
             }
             bitmap = Bitmap.createScaledBitmap(bitmap, width, height, true);
         }
-
-        // Kompresi kualitas gambar JPEG ke angka 50%
         bitmap.compress(Bitmap.CompressFormat.JPEG, 50, byteArrayOutputStream);
         byte[] byteArray = byteArrayOutputStream.toByteArray();
         return Base64.encodeToString(byteArray, Base64.DEFAULT);
@@ -222,7 +246,6 @@ public class ProfilFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        // OPTIMASI PENYELAMAT MEMORI: Putus hubungan listener agar data tidak bocor saat pindah menu
         if (userRef != null && profilListener != null) {
             userRef.removeEventListener(profilListener);
         }

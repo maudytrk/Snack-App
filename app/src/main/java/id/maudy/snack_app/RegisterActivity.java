@@ -90,8 +90,8 @@ public class RegisterActivity extends AppCompatActivity {
                         if (firebaseUser != null) {
                             String uid = firebaseUser.getUid();
 
-                            // Foto profil diset "" awal-awal (kosong) sesuai format Base64 nanti
-                            User user = new User(uid, nama, nim, email, "");
+                            // Default role adalah "user" dan isSellerConfirmed adalah false
+                            User user = new User(uid, nama, nim, email, "", "user", false);
 
                             // Simpan ke Realtime Database: Users / {uid}
                             mDatabase.child("Users").child(uid).setValue(user)

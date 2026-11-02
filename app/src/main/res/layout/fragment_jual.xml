@@ -10,88 +10,153 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:id="@+id/layoutRequestSeller"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Mulai Jual Camilan"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:textColor="#FF9800"
-            android:layout_marginBottom="20dp" />
+            android:orientation="vertical"
+            android:gravity="center"
+            android:visibility="gone"
+            android:layout_marginTop="50dp">
 
-        <TextView
-            android:layout_width="wrap_content"
+            <TextView
+                android:id="@+id/tvStatusSeller"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Anda belum terdaftar sebagai penjual."
+                android:textSize="18sp"
+                android:textColor="#333333"
+                android:gravity="center"
+                android:layout_marginBottom="20dp" />
+
+            <Button
+                android:id="@+id/btnAjukanJual"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="AJUKAN JADI PENJUAL"
+                android:backgroundTint="#4CAF50"
+                android:textColor="#FFFFFF" />
+
+            <TextView
+                android:id="@+id/tvRequestPending"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Permintaan sedang diproses oleh admin..."
+                android:textSize="16sp"
+                android:textColor="#FF9800"
+                android:gravity="center"
+                android:visibility="gone"
+                android:layout_marginTop="10dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/layoutFormJual"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Foto Produk Camilan"
-            android:textStyle="bold"
-            android:textColor="#333333"
-            android:layout_marginBottom="8dp"/>
+            android:orientation="vertical"
+            android:visibility="gone">
 
-        <ImageView
-            android:id="@+id/imgJualPreview"
-            android:layout_width="match_parent"
-            android:layout_height="200dp"
-            android:background="#E0E0E0"
-            android:scaleType="centerCrop"
-            android:src="@android:drawable/ic_menu_camera"
-            android:clickable="true"
-            android:focusable="true"
-            android:layout_marginBottom="16dp"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Mulai Jual Camilan"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:textColor="#FF9800"
+                android:layout_marginBottom="20dp" />
 
-        <EditText
-            android:id="@+id/etJualNama"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:hint="Nama Produk (cth: Makaroni Pedas)"
-            android:inputType="text"
-            android:background="@android:drawable/editbox_background_normal"
-            android:paddingLeft="12dp"
-            android:layout_marginBottom="16dp"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Foto Produk Camilan"
+                android:textStyle="bold"
+                android:textColor="#333333"
+                android:layout_marginBottom="8dp"/>
 
-        <EditText
-            android:id="@+id/etJualHarga"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:hint="Harga (Rupiah)"
-            android:inputType="number"
-            android:background="@android:drawable/editbox_background_normal"
-            android:paddingLeft="12dp"
-            android:layout_marginBottom="16dp"/>
+            <ImageView
+                android:id="@+id/imgJualPreview"
+                android:layout_width="match_parent"
+                android:layout_height="200dp"
+                android:background="#E0E0E0"
+                android:scaleType="centerCrop"
+                android:src="@android:drawable/ic_menu_camera"
+                android:clickable="true"
+                android:focusable="true"
+                android:layout_marginBottom="16dp"/>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Pilih Kategori"
-            android:textStyle="bold"
-            android:textColor="#333333"
-            android:layout_marginBottom="8dp"/>
+            <EditText
+                android:id="@+id/etJualNama"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:hint="Nama Produk (cth: Makaroni Pedas)"
+                android:inputType="text"
+                android:background="@android:drawable/editbox_background_normal"
+                android:paddingLeft="12dp"
+                android:layout_marginBottom="16dp"/>
 
-        <Spinner
-            android:id="@+id/spinnerJualKategori"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:background="@android:drawable/btn_dropdown"
-            android:layout_marginBottom="16dp"/>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="16dp">
 
-        <EditText
-            android:id="@+id/etJualDeskripsi"
-            android:layout_width="match_parent"
-            android:layout_height="100dp"
-            android:hint="Deskripsi camilan, rasa, berat, dll..."
-            android:inputType="textMultiLine"
-            android:gravity="top|left"
-            android:background="@android:drawable/editbox_background_normal"
-            android:padding="12dp"
-            android:layout_marginBottom="24dp"/>
+                <EditText
+                    android:id="@+id/etJualHarga"
+                    android:layout_width="0dp"
+                    android:layout_height="50dp"
+                    android:layout_weight="1"
+                    android:hint="Harga (Rp)"
+                    android:inputType="number"
+                    android:background="@android:drawable/editbox_background_normal"
+                    android:paddingLeft="12dp"
+                    android:layout_marginEnd="8dp"/>
 
-        <Button
-            android:id="@+id/btnJualUpload"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:text="UPLOAD PRODUK"
-            android:backgroundTint="#FF9800"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold" />
+                <EditText
+                    android:id="@+id/etJualStok"
+                    android:layout_width="0dp"
+                    android:layout_height="50dp"
+                    android:layout_weight="0.6"
+                    android:hint="Stok"
+                    android:inputType="number"
+                    android:background="@android:drawable/editbox_background_normal"
+                    android:paddingLeft="12dp"/>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Pilih Kategori"
+                android:textStyle="bold"
+                android:textColor="#333333"
+                android:layout_marginBottom="8dp"/>
+
+            <Spinner
+                android:id="@+id/spinnerJualKategori"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:background="@android:drawable/btn_dropdown"
+                android:layout_marginBottom="16dp"/>
+
+            <EditText
+                android:id="@+id/etJualDeskripsi"
+                android:layout_width="match_parent"
+                android:layout_height="100dp"
+                android:hint="Deskripsi camilan, rasa, berat, dll..."
+                android:inputType="textMultiLine"
+                android:gravity="top|left"
+                android:background="@android:drawable/editbox_background_normal"
+                android:padding="12dp"
+                android:layout_marginBottom="24dp"/>
+
+            <Button
+                android:id="@+id/btnJualUpload"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:text="UPLOAD PRODUK"
+                android:backgroundTint="#FF9800"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold" />
+        </LinearLayout>
 
     </LinearLayout>
 </ScrollView>

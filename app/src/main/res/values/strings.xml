@@ -1,3 +1,47 @@
 <resources>
     <string name="app_name">Snack-App</string>
+    <string name="msg_not_confirmed">Akun Anda belum dikonfirmasi oleh Admin untuk berjualan.</string>
+    <string name="admin_panel_title">ADMIN PANEL (ACC PENJUAL)</string>
+    <string name="status_pending">Status: User Biasa</string>
+    <string name="status_confirmed">Status: Penjual Terverifikasi</string>
+    <string name="status_requesting">Status: Menunggu ACC (Mengajukan)</string>
+    <string name="msg_request_pending">Permintaan jualan Anda sedang ditinjau.</string>
+    <string name="msg_not_registered">Anda belum terdaftar sebagai penjual.</string>
+    <string name="label_nim">NIM: %1$s</string>
+    <string name="label_email">Email: %1$s</string>
+    <string name="label_status">Status: %1$s</string>
+
+    <!-- Checkout & Transaksi Strings -->
+    <string name="label_harga_rp">Rp %1$s</string>
+    <string name="label_admin_fee_rp">Admin (10%%): Rp %1$s</string>
+    <string name="label_total_bayar">Total Bayar</string>
+    <string name="label_biaya_admin">Biaya Admin (10%%)</string>
+    <string name="label_harga_produk">Harga Produk</string>
+    <string name="label_transaksi_pembeli">Pembeli: %1$s</string>
+    <string name="btn_bayar_sekarang">BAYAR SEKARANG</string>
+    <string name="msg_checkout_success">Checkout Berhasil! Menunggu Konfirmasi Penjual.</string>
+    <string name="msg_error_harga">Error perhitungan harga</string>
+    <string name="msg_error_transaksi">Gagal proses transaksi</string>
+    <string name="label_memproses">Memproses...</string>
+
+    <!-- Penjual Strings -->
+    <string name="title_kelola_produk">Kelola Produk Saya</string>
+    <string name="title_pesanan_masuk">Pesanan Masuk</string>
+    <string name="btn_edit">Edit</string>
+    <string name="btn_hapus">Hapus</string>
+    <string name="btn_acc_pesanan">ACC Pesanan</string>
+    <string name="btn_tolak_pesanan">Tolak</string>
+    <string name="msg_produk_hapus_sukses">Produk berhasil dihapus</string>
+    <string name="msg_pesanan_acc_sukses">Pesanan berhasil di-ACC</string>
+    <string name="msg_pesanan_tolak_sukses">Pesanan berhasil ditolak</string>
+    <string name="label_pendapatan_penjual">Total Pendapatan Saya</string>
+    <string name="label_status_produk">Status: %1$s</string>
+    <string name="label_penghasilan_rp">Penghasilan: Rp %1$s</string>
+
+    <!-- Admin Dynamic Bottom Nav -->
+    <string name="menu_home">Home</string>
+    <string name="menu_acc_penjual">ACC Penjual</string>
+    <string name="menu_laporan">Laporan</string>
+    <string name="menu_chat">Chat</string>
+    <string name="menu_profil">Profil</string>
 </resources>

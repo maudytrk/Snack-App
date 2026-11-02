@@ -1,0 +1,70 @@
+package id.maudy.snack_app;
+
+import android.os.Bundle;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class RiwayatTransaksiActivity extends AppCompatActivity {
+
+    private RecyclerView recyclerView;
+    private TransaksiAdapter adapter;
+    private List<Transaksi> transaksiList;
+    private DatabaseReference mDatabase;
+    private FirebaseAuth mAuth;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_riwayat_transaksi);
+
+        mAuth = FirebaseAuth.getInstance();
+        if (mAuth.getCurrentUser() == null) {
+            finish();
+            return;
+        }
+        String currentUid = mAuth.getCurrentUser().getUid();
+
+        recyclerView = findViewById(R.id.rvRiwayatTransaksi);
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        transaksiList = new ArrayList<>();
+        adapter = new TransaksiAdapter(transaksiList);
+        recyclerView.setAdapter(adapter);
+
+        String URL_DATABASE = "https://snack-app-d6ffc-default-rtdb.asia-southeast1.firebasedatabase.app/";
+        mDatabase = FirebaseDatabase.getInstance(URL_DATABASE).getReference("Transaksi");
+
+        // Filter transaksi berdasarkan idPembeli
+        mDatabase.orderByChild("idPembeli").equalTo(currentUid).addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                transaksiList.clear();
+                for (DataSnapshot data : snapshot.getChildren()) {
+                    Transaksi t = data.getValue(Transaksi.class);
+                    if (t != null) {
+                        transaksiList.add(t);
+                    }
+                }
+                adapter.notifyDataSetChanged();
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Toast.makeText(RiwayatTransaksiActivity.this, "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+}

@@ -45,6 +45,49 @@
             android:name=".AboutActivity"
             android:exported="false"
             android:theme="@style/Theme.AppCompat.Light.NoActionBar" />
+
+        <activity
+            android:name=".AdminActivity"
+            android:exported="false"
+            android:label="Admin Panel"
+            android:theme="@style/Theme.AppCompat.Light.DarkActionBar" />
+
+        <activity
+            android:name=".CheckoutActivity"
+            android:exported="false"
+            android:label="Checkout"
+            android:theme="@style/Theme.AppCompat.Light.DarkActionBar" />
+
+        <activity
+            android:name=".LaporanTransaksiActivity"
+            android:exported="false"
+            android:label="Laporan Transaksi"
+            android:theme="@style/Theme.AppCompat.Light.DarkActionBar" />
+
+        <activity
+            android:name=".RiwayatTransaksiActivity"
+            android:exported="false"
+            android:label="Riwayat Pesanan"
+            android:theme="@style/Theme.AppCompat.Light.DarkActionBar" />
+
+        <activity
+            android:name=".KelolaProdukActivity"
+            android:exported="false"
+            android:label="Kelola Produk Saya"
+            android:theme="@style/Theme.AppCompat.Light.DarkActionBar" />
+
+        <activity
+            android:name=".EditProdukActivity"
+            android:exported="false"
+            android:label="Edit Produk"
+            android:theme="@style/Theme.AppCompat.Light.DarkActionBar" />
+
+        <activity
+            android:name=".PesananMasukActivity"
+            android:exported="false"
+            android:label="Pesanan Masuk"
+            android:theme="@style/Theme.AppCompat.Light.DarkActionBar" />
+
     </application>
 
 </manifest>
