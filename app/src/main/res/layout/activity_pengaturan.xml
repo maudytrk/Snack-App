@@ -47,6 +47,41 @@
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/llMenuDarkMode"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:orientation="horizontal"
+        android:background="@android:drawable/dialog_holo_light_frame"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp"
+        android:layout_marginBottom="12dp">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@android:drawable/ic_menu_compass"
+            android:tint="#607D8B"
+            app:tint="#607D8B"/>
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Mode Gelap (Dark Mode)"
+            android:textSize="16sp"
+            android:textColor="#333333"
+            android:layout_marginLeft="16dp"
+            android:textStyle="bold"/>
+
+        <Switch
+            android:id="@+id/switchDarkMode"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:thumbTint="@color/snack_primary"
+            android:trackTint="@color/snack_primary_light"/>
+    </LinearLayout>
+
+    <LinearLayout
         android:id="@+id/btnMenuLogout"
         android:layout_width="match_parent"
         android:layout_height="60dp"

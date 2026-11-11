@@ -1,5 +1,6 @@
-package id.maudy.snack_app;
+﻿package id.maudy.snack_app;
 
+import android.app.Dialog;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -10,12 +11,15 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.RatingBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
@@ -24,7 +28,10 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import id.maudy.snack_app.R;
@@ -43,6 +50,15 @@ public class DetailProdukActivity extends AppCompatActivity {
 
     private String idProduk, idPenjual, namaPenjual, currentUid, userRole;
     private Produk produkSakarang;
+
+    // Fields untuk fitur Rating dan Ulasan
+    private RecyclerView rvUlasan;
+    private UlasanAdapter ulasanAdapter;
+    private List<Ulasan> listUlasan = new ArrayList<>();
+    private Button btnBeriUlasan;
+    private TextView tvRataRating, tvJumlahUlasan;
+    private RatingBar ratingBarRataRata;
+    private DatabaseReference ulasanRef;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -111,6 +127,24 @@ public class DetailProdukActivity extends AppCompatActivity {
         
         if (btnAdminHapus != null) {
             btnAdminHapus.setOnClickListener(v -> showDialogHapusAdmin());
+        }
+
+        // Inisialisasi komponen Rating dan Ulasan
+        rvUlasan = findViewById(R.id.rvUlasan);
+        btnBeriUlasan = findViewById(R.id.btnBeriUlasan);
+        tvRataRating = findViewById(R.id.tvRataRating);
+        tvJumlahUlasan = findViewById(R.id.tvJumlahUlasan);
+        ratingBarRataRata = findViewById(R.id.ratingBarRataRata);
+
+        ulasanAdapter = new UlasanAdapter(this, listUlasan);
+        rvUlasan.setLayoutManager(new LinearLayoutManager(this));
+        rvUlasan.setAdapter(ulasanAdapter);
+
+        btnBeriUlasan.setOnClickListener(v -> tampilkanDialogUlasan());
+
+        if (idProduk != null) {
+            ulasanRef = databaseRoot.child("Ulasan").child(idProduk);
+            muatUlasan();
         }
     }
 
@@ -316,6 +350,127 @@ public class DetailProdukActivity extends AppCompatActivity {
         intent.putExtra("LAWAN_ID", idPenjual);
         intent.putExtra("LAWAN_NAMA", namaPenjual != null ? namaPenjual : "Penjual");
         startActivity(intent);
+    }
+
+    private void muatUlasan() {
+        ulasanRef.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (isFinishing()) return;
+                listUlasan.clear();
+                float totalRating = 0;
+                int count = 0;
+                for (DataSnapshot snap : snapshot.getChildren()) {
+                    Ulasan u = snap.getValue(Ulasan.class);
+                    if (u != null) {
+                        listUlasan.add(u);
+                        totalRating += u.getRating();
+                        count++;
+                    }
+                }
+                ulasanAdapter.notifyDataSetChanged();
+                if (count > 0) {
+                    float rata = totalRating / count;
+                    tvRataRating.setText(String.format(Locale.getDefault(), "%.1f", rata));
+                    ratingBarRataRata.setRating(rata);
+                    tvJumlahUlasan.setText(count + " ulasan");
+                } else {
+                    tvRataRating.setText("0.0");
+                    ratingBarRataRata.setRating(0);
+                    tvJumlahUlasan.setText("Belum ada ulasan");
+                }
+                cekTampilkanTombolUlasan();
+            }
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {}
+        });
+    }
+
+    private void cekTampilkanTombolUlasan() {
+        if (mAuth.getCurrentUser() == null || currentUid.isEmpty()) return;
+        // Cek apakah user adalah penjual produk ini
+        if (currentUid.equals(idPenjual)) {
+            btnBeriUlasan.setVisibility(View.GONE);
+            return;
+        }
+        // Cek apakah user sudah pernah beri ulasan
+        for (Ulasan u : listUlasan) {
+            if (currentUid.equals(u.getIdPembeli())) {
+                btnBeriUlasan.setVisibility(View.GONE);
+                return;
+            }
+        }
+        // Cek apakah user sudah pernah beli produk ini di node Transaksi
+        databaseRoot.child("Transaksi").orderByChild("idPembeli").equalTo(currentUid)
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        boolean sudahBeli = false;
+                        for (DataSnapshot snap : snapshot.getChildren()) {
+                            String produkId = snap.child("idProduk").getValue(String.class);
+                            if (idProduk != null && idProduk.equals(produkId)) {
+                                sudahBeli = true;
+                                break;
+                            }
+                        }
+                        btnBeriUlasan.setVisibility(sudahBeli ? View.VISIBLE : View.GONE);
+                    }
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {}
+                });
+    }
+
+    private void tampilkanDialogUlasan() {
+        Dialog dialog = new Dialog(this);
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_beri_ulasan, null);
+        dialog.setContentView(dialogView);
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setLayout(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+        }
+
+        RatingBar rbDialog = dialogView.findViewById(R.id.ratingBarDialog);
+        EditText etKomentar = dialogView.findViewById(R.id.etKomentarDialog);
+        Button btnKirim = dialogView.findViewById(R.id.btnKirimUlasan);
+        Button btnBatal = dialogView.findViewById(R.id.btnBatalUlasan);
+
+        btnBatal.setOnClickListener(v -> dialog.dismiss());
+
+        btnKirim.setOnClickListener(v -> {
+            float rating = rbDialog.getRating();
+            String komentar = etKomentar.getText().toString().trim();
+            if (rating == 0) {
+                Toast.makeText(this, "Pilih bintang rating terlebih dahulu", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (komentar.isEmpty()) {
+                Toast.makeText(this, "Tulis komentar terlebih dahulu", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            databaseRoot.child("Users").child(currentUid).child("nama")
+                    .addListenerForSingleValueEvent(new ValueEventListener() {
+                        @Override
+                        public void onDataChange(@NonNull DataSnapshot snapshot) {
+                            String namaUser = snapshot.getValue(String.class);
+                            if (namaUser == null) namaUser = "Pengguna";
+                            String idUlasan = ulasanRef.push().getKey();
+                            Ulasan ulasan = new Ulasan(idUlasan, currentUid, namaUser, rating, komentar, System.currentTimeMillis());
+                            if (idUlasan != null) {
+                                ulasanRef.child(idUlasan).setValue(ulasan)
+                                        .addOnSuccessListener(aVoid -> {
+                                            Toast.makeText(DetailProdukActivity.this, "Ulasan berhasil dikirim!", Toast.LENGTH_SHORT).show();
+                                            dialog.dismiss();
+                                        });
+                            }
+                        }
+                        @Override
+                        public void onCancelled(@NonNull DatabaseError error) {}
+                    });
+        });
+
+        dialog.show();
     }
 
     @Override
