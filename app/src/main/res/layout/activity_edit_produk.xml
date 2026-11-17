@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F9F9F9">
+    android:background="?attr/colorBackground">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -24,14 +24,14 @@
             android:layout_height="wrap_content"
             android:text="Foto Produk"
             android:textStyle="bold"
-            android:textColor="#333333"
+            android:textColor="?attr/colorOnSurface"
             android:layout_marginBottom="8dp"/>
 
         <ImageView
             android:id="@+id/imgEditPreview"
             android:layout_width="match_parent"
             android:layout_height="200dp"
-            android:background="#E0E0E0"
+            android:background="?attr/colorOutlineVariant"
             android:scaleType="centerCrop"
             android:src="@android:drawable/ic_menu_camera"
             android:clickable="true"
@@ -81,7 +81,7 @@
             android:layout_height="wrap_content"
             android:text="Pilih Kategori"
             android:textStyle="bold"
-            android:textColor="#333333"
+            android:textColor="?attr/colorOnSurface"
             android:layout_marginBottom="8dp"/>
 
         <Spinner
@@ -96,7 +96,7 @@
             android:layout_height="wrap_content"
             android:text="Status Ketersediaan"
             android:textStyle="bold"
-            android:textColor="#333333"
+            android:textColor="?attr/colorOnSurface"
             android:layout_marginBottom="8dp"/>
 
         <Spinner
