@@ -1,4 +1,4 @@
-﻿package id.maudy.snack_app;
+package id.maudy.snack_app;
 
 import android.app.Dialog;
 import android.content.Intent;
