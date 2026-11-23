@@ -6,47 +6,10 @@
     android:layout_height="match_parent"
     tools:context=".MainActivity">
 
-    <!-- Header bar dengan toggle dark mode di pojok kanan -->
-    <LinearLayout
-        android:id="@+id/headerBar"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:layout_alignParentTop="true"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingHorizontal="16dp"
-        android:background="?attr/colorSurface"
-        android:elevation="4dp">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="SnackieSnack"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:textColor="@color/snack_primary"
-            android:fontFamily="sans-serif-medium"/>
-
-        <!-- Icon toggle dark mode -->
-        <ImageButton
-            android:id="@+id/btnToggleDarkMode"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:src="@android:drawable/ic_menu_compass"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Toggle Dark Mode"
-            android:tint="?attr/colorOnSurface"
-            android:padding="6dp"/>
-
-    </LinearLayout>
-
-    <!-- Konten fragment, di bawah header & di atas bottom nav -->
     <FrameLayout
         android:id="@+id/fragment_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_below="@id/headerBar"
         android:layout_above="@+id/bottom_navigation" />
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
