@@ -9,16 +9,18 @@
     <color name="snack_primary_light">#FFE0B2</color>
     <color name="snack_accent">#2196F3</color>
 
-    <!-- Light theme specific -->
+    <!-- Light theme -->
     <color name="light_background">#F9F9F9</color>
     <color name="light_surface">#FFFFFF</color>
+    <color name="light_surface_variant">#EEEEEE</color>
     <color name="light_text_primary">#333333</color>
     <color name="light_text_secondary">#777777</color>
     <color name="light_divider">#E0E0E0</color>
 
-    <!-- Dark theme specific -->
+    <!-- Dark theme -->
     <color name="dark_background">#121212</color>
     <color name="dark_surface">#1E1E1E</color>
+    <color name="dark_surface_variant">#2C2C2C</color>
     <color name="dark_text_primary">#EEEEEE</color>
     <color name="dark_text_secondary">#AAAAAA</color>
     <color name="dark_divider">#333333</color>

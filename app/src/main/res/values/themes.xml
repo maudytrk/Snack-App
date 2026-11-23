@@ -8,6 +8,7 @@
         <item name="colorSurface">@color/light_surface</item>
         <item name="colorOnSurface">@color/light_text_primary</item>
         <item name="colorOnSurfaceVariant">@color/light_text_secondary</item>
+        <item name="colorSurfaceVariant">@color/light_surface_variant</item>
         <item name="colorOutlineVariant">@color/light_divider</item>
     </style>
 

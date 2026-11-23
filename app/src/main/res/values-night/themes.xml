@@ -8,6 +8,7 @@
         <item name="colorSurface">@color/dark_surface</item>
         <item name="colorOnSurface">@color/dark_text_primary</item>
         <item name="colorOnSurfaceVariant">@color/dark_text_secondary</item>
+        <item name="colorSurfaceVariant">@color/dark_surface_variant</item>
         <item name="colorOutlineVariant">@color/dark_divider</item>
     </style>
 
