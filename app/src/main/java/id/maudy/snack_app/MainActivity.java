@@ -1,9 +1,12 @@
 package id.maudy.snack_app;
 
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.MenuItem;
+import android.widget.ImageButton;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
@@ -24,17 +27,41 @@ import id.maudy.snack_app.R;
 public class MainActivity extends AppCompatActivity {
 
     private BottomNavigationView bottomNavigationView;
+    private ImageButton btnToggleDarkMode;
     private FirebaseAuth mAuth;
     private DatabaseReference mUserRef;
+
+    private SharedPreferences sharedPreferences;
+    private static final String PREF_NAME = "SnackAppPrefs";
+    private static final String KEY_DARK_MODE = "dark_mode";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        sharedPreferences = getSharedPreferences(PREF_NAME, MODE_PRIVATE);
+
         bottomNavigationView = findViewById(R.id.bottom_navigation);
+        btnToggleDarkMode    = findViewById(R.id.btnToggleDarkMode);
+
+        // Set icon awal sesuai mode saat ini
+        updateToggleIcon();
+
+        // Klik icon → toggle dark/light mode
+        btnToggleDarkMode.setOnClickListener(v -> {
+            boolean isDark = sharedPreferences.getBoolean(KEY_DARK_MODE, false);
+            boolean newMode = !isDark;
+            sharedPreferences.edit().putBoolean(KEY_DARK_MODE, newMode).apply();
+            AppCompatDelegate.setDefaultNightMode(
+                newMode ? AppCompatDelegate.MODE_NIGHT_YES
+                        : AppCompatDelegate.MODE_NIGHT_NO
+            );
+            // Activity restart otomatis, icon diupdate via updateToggleIcon()
+        });
+
         mAuth = FirebaseAuth.getInstance();
-        
+
         String URL_DATABASE = "https://snack-app-d6ffc-default-rtdb.asia-southeast1.firebasedatabase.app/";
         if (mAuth.getCurrentUser() != null) {
             mUserRef = FirebaseDatabase.getInstance(URL_DATABASE).getReference("Users").child(mAuth.getCurrentUser().getUid());
@@ -47,6 +74,15 @@ public class MainActivity extends AppCompatActivity {
         if (savedInstanceState == null) {
             loadFragment(new HomeFragment());
         }
+    }
+
+    private void updateToggleIcon() {
+        boolean isDark = sharedPreferences.getBoolean(KEY_DARK_MODE, false);
+        // Matahari = light mode aktif (klik untuk gelap), Bulan = dark mode aktif (klik untuk terang)
+        btnToggleDarkMode.setImageResource(
+            isDark ? android.R.drawable.ic_menu_day
+                   : android.R.drawable.ic_menu_compass
+        );
     }
 
     private void checkUserRole() {
@@ -80,11 +116,11 @@ public class MainActivity extends AppCompatActivity {
                 } else if (id == R.id.nav_explore) {
                     selectedFragment = new ExploreFragment();
                 } else if (id == R.id.nav_acc_penjual) {
-                    selectedFragment = new AdminAccFragment(); // Create this
+                    selectedFragment = new AdminAccFragment();
                 } else if (id == R.id.nav_jual) {
                     selectedFragment = new JualFragment();
                 } else if (id == R.id.nav_laporan) {
-                    selectedFragment = new AdminLaporanFragment(); // Create this
+                    selectedFragment = new AdminLaporanFragment();
                 } else if (id == R.id.nav_chat) {
                     selectedFragment = new ChatFragment();
                 } else if (id == R.id.nav_profil) {
