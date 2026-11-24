@@ -100,9 +100,9 @@ public class DetailProdukActivity extends AppCompatActivity {
             finish();
         }
 
-        btnSoldOut.setOnClickListener(v -> setProdukSoldOut());
-        btnHapus.setOnClickListener(v -> konfirmasiHapusProduk());
-        btnChatPenjual.setOnClickListener(v -> bukaRoomChatWhatsAppStyle());
+        if (btnSoldOut != null) btnSoldOut.setOnClickListener(v -> setProdukSoldOut());
+        if (btnHapus != null) btnHapus.setOnClickListener(v -> konfirmasiHapusProduk());
+        if (btnChatPenjual != null) btnChatPenjual.setOnClickListener(v -> bukaRoomChatWhatsAppStyle());
 
         btnBeli.setOnClickListener(v -> {
             if (mAuth.getCurrentUser() == null) {

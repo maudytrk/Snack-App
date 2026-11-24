@@ -16,6 +16,7 @@
     <color name="light_text_primary">#333333</color>
     <color name="light_text_secondary">#777777</color>
     <color name="light_divider">#E0E0E0</color>
+    <color name="light_outline">#BDBDBD</color>
 
     <!-- Dark theme -->
     <color name="dark_background">#121212</color>
@@ -24,4 +25,5 @@
     <color name="dark_text_primary">#EEEEEE</color>
     <color name="dark_text_secondary">#AAAAAA</color>
     <color name="dark_divider">#333333</color>
+    <color name="dark_outline">#555555</color>
 </resources>

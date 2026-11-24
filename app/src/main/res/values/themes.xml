@@ -10,6 +10,7 @@
         <item name="colorOnSurfaceVariant">@color/light_text_secondary</item>
         <item name="colorSurfaceVariant">@color/light_surface_variant</item>
         <item name="colorOutlineVariant">@color/light_divider</item>
+        <item name="colorOutline">@color/light_outline</item>
     </style>
 
     <style name="Theme.SnackApp" parent="Base.Theme.SnackApp" />
