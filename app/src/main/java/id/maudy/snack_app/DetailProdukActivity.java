@@ -343,16 +343,16 @@ public class DetailProdukActivity extends AppCompatActivity {
                         @Override
                         public void onDataChange(@NonNull DataSnapshot snapshot) {
                             String namaFinal = snapshot.getValue(String.class);
-                            if (namaFinal == null) namaFinal = "Pengguna";
+                            final String namaUser = (namaFinal != null) ? namaFinal : "Pengguna";
                             String idU = ulasanRef.push().getKey();
-                            Ulasan ulasan = new Ulasan(idU, currentUid, namaFinal, rating, komentar, System.currentTimeMillis());
+                            Ulasan ulasan = new Ulasan(idU, currentUid, namaUser, rating, komentar, System.currentTimeMillis());
                             if (idU != null) {
                                 ulasanRef.child(idU).setValue(ulasan)
                                         .addOnSuccessListener(a -> {
                                             // Notifikasi ke penjual bahwa ada ulasan baru
                                             NotificationHelper.tampilkanNotifUlasan(
                                                     DetailProdukActivity.this,
-                                                    namaFinal,
+                                                    namaUser,
                                                     produkSakarang != null ? produkSakarang.getNama() : "produk");
                                             Toast.makeText(DetailProdukActivity.this, "Ulasan terkirim!", Toast.LENGTH_SHORT).show();
                                             dialog.dismiss();
