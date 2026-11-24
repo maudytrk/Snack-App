@@ -178,14 +178,15 @@ public class CheckoutActivity extends AppCompatActivity {
         mDatabase.child("Transaksi").child(idTransaksi).setValue(transaksi)
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
-                        // Notifikasi ke pembeli: pesanan dikonfirmasi
+                        // Notif ke pembeli: status pesanan
                         NotificationHelper.tampilkanNotifStatusPesanan(
                                 CheckoutActivity.this, namaProduk, "Menunggu Pembayaran");
-                        // Notifikasi ke penjual: ada pesanan masuk
+                        // Notif ke penjual: ada pesanan baru (dengan idPenjual)
                         NotificationHelper.tampilkanNotifPesananMasuk(
                                 CheckoutActivity.this,
                                 currentNama != null ? currentNama : "Pembeli",
-                                namaProduk);
+                                namaProduk,
+                                idPenjual);
                         Toast.makeText(CheckoutActivity.this, "Checkout Berhasil!", Toast.LENGTH_LONG).show();
                         finish();
                     } else {

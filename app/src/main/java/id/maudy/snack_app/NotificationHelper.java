@@ -53,20 +53,9 @@ public class NotificationHelper {
                 "💬 Pesan dari " + namaPengirim,
                 isiPesan != null ? isiPesan : "", pi);
 
-        simpanKeFirebase("💬 Pesan dari " + namaPengirim,
+        // Simpan ke inbox penerima (currentUid = user yang sedang login = penerima)
+        simpanKeFirebase(null, "💬 Pesan dari " + namaPengirim,
                 isiPesan != null ? isiPesan : "", "chat", roomId);
-    }
-
-    // ─── Notif Pesanan Masuk (penjual) ────────────────────────────────────────
-    public static void tampilkanNotifPesananMasuk(Context ctx, String namaPembeli, String namaProduk) {
-        Intent intent = new Intent(ctx, PesananMasukActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        PendingIntent pi = PendingIntent.getActivity(ctx, NOTIF_PESANAN, intent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-
-        String isi = namaPembeli + " memesan " + namaProduk;
-        kirimNotifikasi(ctx, CHANNEL_PESANAN, NOTIF_PESANAN, "🛒 Pesanan Baru Masuk!", isi, pi);
-        simpanKeFirebase("🛒 Pesanan Baru Masuk!", isi, "pesanan", "");
     }
 
     // ─── Notif Status Pesanan (pembeli) ───────────────────────────────────────
@@ -78,7 +67,8 @@ public class NotificationHelper {
 
         String isi = "Pesanan " + namaProduk + " → " + status;
         kirimNotifikasi(ctx, CHANNEL_PESANAN, NOTIF_PESANAN + 1, "📦 Update Pesanan", isi, pi);
-        simpanKeFirebase("📦 Update Pesanan", isi, "pesanan", "");
+        // Simpan ke inbox pembeli (current user)
+        simpanKeFirebase(null, "📦 Update Pesanan", isi, "pesanan", "");
     }
 
     // ─── Notif Ulasan Baru (penjual) ──────────────────────────────────────────
@@ -90,14 +80,19 @@ public class NotificationHelper {
 
         String isi = namaPembeli + " memberi ulasan pada " + namaProduk;
         kirimNotifikasi(ctx, CHANNEL_ULASAN, NOTIF_ULASAN, "⭐ Ulasan Baru", isi, pi);
-        simpanKeFirebase("⭐ Ulasan Baru", isi, "ulasan", "");
+        simpanKeFirebase(null, "⭐ Ulasan Baru", isi, "ulasan", "");
     }
 
     // ─── Simpan ke Firebase (inbox in-app) ────────────────────────────────────
-    private static void simpanKeFirebase(String judul, String isi, String tipe, String dataId) {
+    // targetUid = null  → simpan ke user yang sedang login (pembeli/penerima)
+    // targetUid = "xxx" → simpan ke uid tertentu (misal: penjual)
+    private static void simpanKeFirebase(String targetUid, String judul, String isi,
+                                          String tipe, String dataId) {
         try {
             if (FirebaseAuth.getInstance().getCurrentUser() == null) return;
-            String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
+            String uid = (targetUid != null && !targetUid.isEmpty())
+                    ? targetUid
+                    : FirebaseAuth.getInstance().getCurrentUser().getUid();
             DatabaseReference ref = FirebaseDatabase.getInstance(URL_DB)
                     .getReference("Notifikasi").child(uid);
             String id = ref.push().getKey();
@@ -107,6 +102,20 @@ public class NotificationHelper {
                 ref.child(id).setValue(notif);
             }
         } catch (Exception ignored) {}
+    }
+
+    /** Versi khusus untuk pesanan masuk → disimpan ke inbox PENJUAL */
+    public static void tampilkanNotifPesananMasuk(Context ctx, String namaPembeli,
+                                                   String namaProduk, String idPenjual) {
+        Intent intent = new Intent(ctx, PesananMasukActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent pi = PendingIntent.getActivity(ctx, NOTIF_PESANAN, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        String isi = namaPembeli + " memesan " + namaProduk;
+        kirimNotifikasi(ctx, CHANNEL_PESANAN, NOTIF_PESANAN, "🛒 Pesanan Baru Masuk!", isi, pi);
+        // Simpan ke inbox PENJUAL, bukan pembeli
+        simpanKeFirebase(idPenjual, "🛒 Pesanan Baru Masuk!", isi, "pesanan", "");
     }
 
     // ─── Internal helper ──────────────────────────────────────────────────────
