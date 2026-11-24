@@ -8,26 +8,26 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.firebase.auth.FirebaseAuth;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
-
-import id.maudy.snack_app.R;
+import java.util.Locale;
 
 public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MsgViewHolder> {
-    private static final int MSG_TYPE_LEFT = 0;
+    private static final int MSG_TYPE_LEFT  = 0;
     private static final int MSG_TYPE_RIGHT = 1;
 
-    private Context context;
-    private List<Message> messageList;
-    private String currentUid;
+    private final Context      context;
+    private final List<Message> messageList;
+    private final String       currentUid;
+    private final SimpleDateFormat sdf =
+            new SimpleDateFormat("HH:mm", new Locale("id", "ID"));
 
     public MessageAdapter(Context context, List<Message> messageList) {
-        this.context = context;
+        this.context     = context;
         this.messageList = messageList;
-        if (FirebaseAuth.getInstance().getCurrentUser() != null) {
-            this.currentUid = FirebaseAuth.getInstance().getCurrentUser().getUid();
-        } else {
-            this.currentUid = "";
-        }
+        this.currentUid  = (FirebaseAuth.getInstance().getCurrentUser() != null)
+                ? FirebaseAuth.getInstance().getCurrentUser().getUid() : "";
     }
 
     @NonNull
@@ -46,11 +46,12 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MsgViewH
     public void onBindViewHolder(@NonNull MsgViewHolder holder, int position) {
         Message msg = messageList.get(position);
 
-        // PENGAMANAN: Pastikan text tidak null agar tidak crash saat di-render
-        if (msg.getText() != null) {
-            holder.tvText.setText(msg.getText());
-        } else {
-            holder.tvText.setText("");
+        // Set teks pesan
+        holder.tvText.setText(msg.getText() != null ? msg.getText() : "");
+
+        // Set waktu
+        if (holder.tvTime != null && msg.getTimestamp() > 0) {
+            holder.tvTime.setText(sdf.format(new Date(msg.getTimestamp())));
         }
     }
 
@@ -60,25 +61,23 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MsgViewH
     @Override
     public int getItemViewType(int position) {
         Message msg = messageList.get(position);
-
-        // Proteksi tambahan jika senderId kosong atau null
         if (msg != null && msg.getSenderId() != null && msg.getSenderId().equals(currentUid)) {
             return MSG_TYPE_RIGHT;
-        } else {
-            return MSG_TYPE_LEFT;
         }
+        return MSG_TYPE_LEFT;
     }
 
     public static class MsgViewHolder extends RecyclerView.ViewHolder {
-        TextView tvText;
+        TextView tvText, tvTime;
 
         public MsgViewHolder(@NonNull View itemView, boolean isRight) {
             super(itemView);
-            // PERBAIKAN MUTLAK: Pencarian ID dipisah secara tegas berdasarkan jenis layoutnya
             if (isRight) {
                 tvText = itemView.findViewById(R.id.tvMessageTextRight);
+                tvTime = itemView.findViewById(R.id.tvMessageTimeRight);
             } else {
                 tvText = itemView.findViewById(R.id.tvMessageTextLeft);
+                tvTime = itemView.findViewById(R.id.tvMessageTimeLeft);
             }
         }
     }

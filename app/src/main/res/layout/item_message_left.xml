@@ -2,18 +2,38 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="8dp">
+    android:paddingLeft="8dp"
+    android:paddingRight="64dp"
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp">
 
-    <TextView
-        android:id="@+id/tvMessageTextLeft"
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_alignParentLeft="true"
+        android:layout_alignParentStart="true"
+        android:orientation="vertical"
         android:maxWidth="260dp"
-        android:background="@android:drawable/toast_frame"
-        android:backgroundTint="#EAEAEA"
-        android:padding="12dp"
-        android:text="Halo, produk ready?"
-        android:textColor="#333333"
-        android:textSize="15sp"/>
+        android:background="@drawable/bg_chat_left"
+        android:padding="10dp">
+
+        <TextView
+            android:id="@+id/tvMessageTextLeft"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Halo, produk ready?"
+            android:textColor="#222222"
+            android:textSize="15sp"
+            android:lineSpacingMultiplier="1.2"/>
+
+        <TextView
+            android:id="@+id/tvMessageTimeLeft"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:text="10:00"
+            android:textColor="#888888"
+            android:textSize="11sp"
+            android:layout_marginTop="2dp"/>
+    </LinearLayout>
+
 </RelativeLayout>
