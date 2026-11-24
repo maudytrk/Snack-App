@@ -83,12 +83,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Kategori: -"
-                    android:textColor="#777777"
-                    android:textSize="14sp"
-                    android:layout_marginTop="4dp"
-                    android:background="@android:drawable/dialog_holo_light_frame"
-                    android:paddingHorizontal="8dp"
-                    android:paddingVertical="2dp"/>
+                    android:textColor="#FF9800"
+                    android:textSize="13sp"
+                    android:layout_marginTop="4dp"/>
 
                 <View
                     android:layout_width="match_parent"
