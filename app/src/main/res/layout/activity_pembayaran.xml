@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F9F9F9">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- Header -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:background="#FF9800"
+            android:gravity="center_vertical"
+            android:padding="12dp">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Upload Bukti Pembayaran"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:gravity="center"/>
+        </LinearLayout>
+
+        <!-- Info Rekening Admin -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#FFFFFF"
+            android:margin="12dp"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="💳 Transfer ke Rekening Berikut:"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:textColor="#333333"/>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp"
+                android:background="#EEEEEE" android:layout_marginVertical="8dp"/>
+
+            <TextView
+                android:id="@+id/tvInfoRekening"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Memuat info rekening..."
+                android:textSize="14sp"
+                android:textColor="#444444"
+                android:lineSpacingMultiplier="1.5"/>
+        </LinearLayout>
+
+        <!-- Total Bayar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:background="#FFF3E0"
+            android:marginHorizontal="12dp"
+            android:padding="14dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Total yang harus dibayar:"
+                android:textSize="14sp"
+                android:textColor="#555555"/>
+
+            <TextView
+                android:id="@+id/tvTotalBayarPembayaran"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Rp 0"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="#FF9800"/>
+        </LinearLayout>
+
+        <!-- Upload Bukti -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#FFFFFF"
+            android:margin="12dp"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="📸 Upload Foto Bukti Transfer"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:textColor="#333333"
+                android:layout_marginBottom="12dp"/>
+
+            <!-- Preview gambar -->
+            <ImageView
+                android:id="@+id/imgBuktiBayar"
+                android:layout_width="match_parent"
+                android:layout_height="200dp"
+                android:scaleType="centerCrop"
+                android:background="#F5F5F5"
+                android:src="@android:drawable/ic_menu_camera"
+                android:layout_marginBottom="12dp"/>
+
+            <Button
+                android:id="@+id/btnPilihFoto"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="📷 Pilih Foto dari Galeri"
+                android:backgroundTint="#EEEEEE"
+                android:textColor="#333333"
+                android:layout_marginBottom="8dp"/>
+
+            <!-- Metode pembayaran -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Metode Pembayaran:"
+                android:textSize="13sp"
+                android:textColor="#777777"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="4dp"/>
+
+            <Spinner
+                android:id="@+id/spinnerMetode"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@android:drawable/btn_dropdown"
+                android:padding="4dp"/>
+        </LinearLayout>
+
+        <!-- Tombol Kirim -->
+        <Button
+            android:id="@+id/btnKirimBukti"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:text="KIRIM BUKTI PEMBAYARAN"
+            android:backgroundTint="#FF9800"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:textSize="15sp"
+            android:marginHorizontal="12dp"
+            android:layout_marginBottom="24dp"/>
+
+    </LinearLayout>
+</ScrollView>

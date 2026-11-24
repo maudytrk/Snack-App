@@ -1,5 +1,6 @@
 package id.maudy.snack_app;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -178,16 +179,21 @@ public class CheckoutActivity extends AppCompatActivity {
         mDatabase.child("Transaksi").child(idTransaksi).setValue(transaksi)
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
-                        // Notif ke pembeli: status pesanan
-                        NotificationHelper.tampilkanNotifStatusPesanan(
-                                CheckoutActivity.this, namaProduk, "Menunggu Pembayaran");
-                        // Notif ke penjual: ada pesanan baru (dengan idPenjual)
+                        // Notif ke penjual: ada pesanan baru
                         NotificationHelper.tampilkanNotifPesananMasuk(
                                 CheckoutActivity.this,
                                 currentNama != null ? currentNama : "Pembeli",
                                 namaProduk,
                                 idPenjual);
-                        Toast.makeText(CheckoutActivity.this, "Checkout Berhasil!", Toast.LENGTH_LONG).show();
+                        Toast.makeText(CheckoutActivity.this, "Pesanan dibuat! Silakan bayar.",
+                                Toast.LENGTH_SHORT).show();
+                        // Buka halaman upload bukti pembayaran
+                        Intent bayarIntent = new Intent(CheckoutActivity.this, PembayaranActivity.class);
+                        bayarIntent.putExtra("ID_TRANSAKSI", idTransaksi);
+                        bayarIntent.putExtra("ID_PENJUAL",   idPenjual);
+                        bayarIntent.putExtra("NAMA_PRODUK",  namaProduk);
+                        bayarIntent.putExtra("TOTAL_BAYAR",  totalBayar);
+                        startActivity(bayarIntent);
                         finish();
                     } else {
                         btnBayar.setEnabled(true);

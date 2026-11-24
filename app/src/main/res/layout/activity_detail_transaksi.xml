@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#F9F9F9">
+
+    <!-- Header -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="#FF9800"
+        android:padding="12dp">
+        <ImageButton
+            android:id="@+id/btnDetailBack"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:src="@android:drawable/ic_media_previous"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:tint="#FFFFFF"
+            android:layout_centerVertical="true"/>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Detail Transaksi"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:layout_centerInParent="true"/>
+    </RelativeLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <!-- Status Badge -->
+            <TextView
+                android:id="@+id/tvDetailStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="⏳ Menunggu Pembayaran"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="#FF9800"
+                android:background="#FFF3E0"
+                android:padding="12dp"
+                android:layout_gravity="center"
+                android:layout_marginBottom="12dp"/>
+
+            <!-- Info Produk -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="#FFFFFF"
+                android:padding="14dp"
+                android:layout_marginBottom="8dp">
+
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="📋 Info Pesanan" android:textSize="14sp" android:textStyle="bold"
+                    android:textColor="#333333" android:layout_marginBottom="8dp"/>
+
+                <TextView android:id="@+id/tvDetailNamaProduk"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textSize="14sp" android:textColor="#444444"/>
+                <TextView android:id="@+id/tvDetailJumlah"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textSize="14sp" android:textColor="#444444"/>
+                <TextView android:id="@+id/tvDetailTotal"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textSize="15sp" android:textColor="#FF9800" android:textStyle="bold"
+                    android:layout_marginTop="4dp"/>
+                <TextView android:id="@+id/tvDetailMetode"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textSize="13sp" android:textColor="#777777"/>
+                <TextView android:id="@+id/tvDetailTanggal"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textSize="12sp" android:textColor="#AAAAAA"/>
+            </LinearLayout>
+
+            <!-- No Resi (tampil kalau sudah dikirim) -->
+            <LinearLayout
+                android:id="@+id/llNoResi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="#E8F5E9"
+                android:padding="14dp"
+                android:layout_marginBottom="8dp"
+                android:visibility="gone">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="🚚 Nomor Resi" android:textSize="13sp" android:textColor="#555555"/>
+                <TextView android:id="@+id/tvDetailNoResi"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textSize="16sp" android:textStyle="bold" android:textColor="#2E7D32"/>
+            </LinearLayout>
+
+            <!-- Bukti Bayar (tampil setelah upload) -->
+            <LinearLayout
+                android:id="@+id/llBuktiBayar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="#FFFFFF"
+                android:padding="14dp"
+                android:layout_marginBottom="8dp"
+                android:visibility="gone">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="🧾 Bukti Pembayaran" android:textSize="14sp"
+                    android:textStyle="bold" android:textColor="#333333"
+                    android:layout_marginBottom="8dp"/>
+                <ImageView android:id="@+id/imgDetailBukti"
+                    android:layout_width="match_parent" android:layout_height="200dp"
+                    android:scaleType="centerCrop"/>
+            </LinearLayout>
+
+            <!-- Timeline Status -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="#FFFFFF"
+                android:padding="14dp"
+                android:layout_marginBottom="8dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="🗓️ Riwayat Status" android:textSize="14sp"
+                    android:textStyle="bold" android:textColor="#333333"
+                    android:layout_marginBottom="8dp"/>
+                <TextView android:id="@+id/tvTimeline"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textSize="13sp" android:textColor="#555555"
+                    android:lineSpacingMultiplier="1.6"/>
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Tombol Aksi (berubah sesuai role & status) -->
+    <LinearLayout
+        android:id="@+id/llAksiDetail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="12dp"
+        android:background="#FFFFFF">
+
+        <Button android:id="@+id/btnAksiUtama"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:backgroundTint="#FF9800"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:textSize="14sp"
+            android:visibility="gone"/>
+
+        <Button android:id="@+id/btnAksiKedua"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:backgroundTint="#EEEEEE"
+            android:textColor="#333333"
+            android:textSize="13sp"
+            android:layout_marginTop="6dp"
+            android:visibility="gone"/>
+    </LinearLayout>
+
+</LinearLayout>

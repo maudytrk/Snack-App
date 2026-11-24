@@ -4,78 +4,87 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
-
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
-
 import java.util.List;
 
 public class TransaksiAdapter extends RecyclerView.Adapter<TransaksiAdapter.ViewHolder> {
 
-    private List<Transaksi> transaksiList;
+    public interface OnItemClickListener {
+        void onClick(Transaksi transaksi);
+    }
+
+    private final List<Transaksi> transaksiList;
     private boolean isAdminView;
+    private OnItemClickListener listener;
 
     public TransaksiAdapter(List<Transaksi> transaksiList) {
         this.transaksiList = transaksiList;
-        this.isAdminView = false;
     }
 
-    public void setAdminView(boolean adminView) {
-        isAdminView = adminView;
+    public TransaksiAdapter(List<Transaksi> transaksiList, OnItemClickListener listener) {
+        this.transaksiList = transaksiList;
+        this.listener      = listener;
     }
+
+    public void setAdminView(boolean adminView) { isAdminView = adminView; }
 
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_transaksi, parent, false);
+        View view = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.item_transaksi, parent, false);
         return new ViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        Transaksi transaksi = transaksiList.get(position);
-        holder.tvNamaProduk.setText(transaksi.namaProduk);
-        holder.tvStatus.setText(transaksi.status);
-        holder.tvTanggal.setText(transaksi.tanggal);
-        holder.tvPembeli.setText(holder.itemView.getContext().getString(R.string.label_transaksi_pembeli, transaksi.namaPembeli));
-        
-        String detail = "Ruangan: " + transaksi.ruangan;
-        if (transaksi.catatan != null && !transaksi.catatan.isEmpty()) {
-            detail += " | Note: " + transaksi.catatan;
-        }
-        holder.tvDetail.setText(detail);
+    public void onBindViewHolder(@NonNull ViewHolder h, int pos) {
+        Transaksi t = transaksiList.get(pos);
 
-        // Menampilkan Total harga dan jumlah item
-        holder.tvHarga.setText("Total (" + transaksi.jumlah + "x): " + 
-                holder.itemView.getContext().getString(R.string.label_harga_rp, String.valueOf(transaksi.totalBayar)));
-        
+        h.tvNamaProduk.setText(t.namaProduk);
+        // Tampilkan label status yang bersih
+        h.tvStatus.setText(Transaksi.labelStatus(t.status));
+        h.tvTanggal.setText(t.tanggal);
+        h.tvPembeli.setText(h.itemView.getContext()
+                .getString(R.string.label_transaksi_pembeli, t.namaPembeli));
+
+        String detail = "Ruangan: " + t.ruangan;
+        if (t.catatan != null && !t.catatan.isEmpty()) detail += " | Note: " + t.catatan;
+        h.tvDetail.setText(detail);
+
+        h.tvHarga.setText("Total (" + t.jumlah + "x): " +
+                h.itemView.getContext().getString(R.string.label_harga_rp,
+                        String.valueOf(t.totalBayar)));
+
         if (isAdminView) {
-            // Admin melihat rincian biaya admin
-            holder.tvAdminFee.setVisibility(View.VISIBLE);
-            holder.tvAdminFee.setText(holder.itemView.getContext().getString(R.string.label_admin_fee_rp, String.valueOf(transaksi.biayaAdmin)));
+            h.tvAdminFee.setVisibility(View.VISIBLE);
+            h.tvAdminFee.setText(h.itemView.getContext()
+                    .getString(R.string.label_admin_fee_rp, String.valueOf(t.biayaAdmin)));
         } else {
-            // Pembeli hanya melihat total bayar tanpa rincian biaya admin
-            holder.tvAdminFee.setVisibility(View.GONE);
+            h.tvAdminFee.setVisibility(View.GONE);
+        }
+
+        // Klik item → buka detail transaksi
+        if (listener != null) {
+            h.itemView.setOnClickListener(v -> listener.onClick(t));
         }
     }
 
     @Override
-    public int getItemCount() {
-        return transaksiList.size();
-    }
+    public int getItemCount() { return transaksiList.size(); }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
         TextView tvNamaProduk, tvStatus, tvPembeli, tvHarga, tvAdminFee, tvTanggal, tvDetail;
 
-        public ViewHolder(@NonNull View itemView) {
-            super(itemView);
-            tvNamaProduk = itemView.findViewById(R.id.tvItemTransNamaProduk);
-            tvStatus = itemView.findViewById(R.id.tvItemTransStatus);
-            tvPembeli = itemView.findViewById(R.id.tvItemTransPembeli);
-            tvHarga = itemView.findViewById(R.id.tvItemTransHarga);
-            tvAdminFee = itemView.findViewById(R.id.tvItemTransAdminFee);
-            tvTanggal = itemView.findViewById(R.id.tvItemTransTanggal);
-            tvDetail = itemView.findViewById(R.id.tvItemTransDetail);
+        public ViewHolder(@NonNull View v) {
+            super(v);
+            tvNamaProduk = v.findViewById(R.id.tvItemTransNamaProduk);
+            tvStatus     = v.findViewById(R.id.tvItemTransStatus);
+            tvPembeli    = v.findViewById(R.id.tvItemTransPembeli);
+            tvHarga      = v.findViewById(R.id.tvItemTransHarga);
+            tvAdminFee   = v.findViewById(R.id.tvItemTransAdminFee);
+            tvTanggal    = v.findViewById(R.id.tvItemTransTanggal);
+            tvDetail     = v.findViewById(R.id.tvItemTransDetail);
         }
     }
 }

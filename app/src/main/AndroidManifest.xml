@@ -97,6 +97,16 @@
             android:exported="false"
             android:label="Notifikasi" />
 
+        <activity
+            android:name=".PembayaranActivity"
+            android:exported="false"
+            android:label="Upload Bukti Pembayaran" />
+
+        <activity
+            android:name=".DetailTransaksiActivity"
+            android:exported="false"
+            android:label="Detail Transaksi" />
+
     </application>
 
 </manifest>

@@ -83,6 +83,20 @@ public class NotificationHelper {
         simpanKeFirebase(null, "⭐ Ulasan Baru", isi, "ulasan", "");
     }
 
+    // ─── Notif Verifikasi Pembayaran (admin) ──────────────────────────────────
+    public static void tampilkanNotifVerifikasiBayar(Context ctx, String namaProduk) {
+        String isi = "Bukti pembayaran untuk " + namaProduk + " menunggu verifikasi";
+        // Simpan ke inbox admin (uid admin dicari dari Firebase di sini disederhanakan)
+        // Notif sistem ke device yang sedang login (bisa admin di device lain via FCM nanti)
+        kirimNotifikasi(ctx, CHANNEL_PESANAN, NOTIF_PESANAN + 2,
+                "🧾 Bukti Bayar Masuk!", isi,
+                android.app.PendingIntent.getActivity(ctx, NOTIF_PESANAN + 2,
+                        new android.content.Intent(ctx, MainActivity.class),
+                        android.app.PendingIntent.FLAG_UPDATE_CURRENT |
+                        android.app.PendingIntent.FLAG_IMMUTABLE));
+        simpanKeFirebase(null, "🧾 Bukti Bayar Masuk!", isi, "pesanan", "");
+    }
+
     // ─── Simpan ke Firebase (inbox in-app) ────────────────────────────────────
     // targetUid = null  → simpan ke user yang sedang login (pembeli/penerima)
     // targetUid = "xxx" → simpan ke uid tertentu (misal: penjual)

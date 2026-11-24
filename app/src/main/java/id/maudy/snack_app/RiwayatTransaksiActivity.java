@@ -41,7 +41,12 @@ public class RiwayatTransaksiActivity extends AppCompatActivity {
         recyclerView = findViewById(R.id.rvRiwayatTransaksi);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         transaksiList = new ArrayList<>();
-        adapter = new TransaksiAdapter(transaksiList);
+        adapter = new TransaksiAdapter(transaksiList, transaksi -> {
+            android.content.Intent i = new android.content.Intent(
+                    RiwayatTransaksiActivity.this, DetailTransaksiActivity.class);
+            i.putExtra("ID_TRANSAKSI", transaksi.idTransaksi);
+            startActivity(i);
+        });
         recyclerView.setAdapter(adapter);
 
         String URL_DATABASE = "https://snack-app-d6ffc-default-rtdb.asia-southeast1.firebasedatabase.app/";
