@@ -20,7 +20,7 @@
             android:layout_width="70dp"
             android:layout_height="70dp"
             android:scaleType="centerCrop"
-            android:background="?attr/colorSurfaceVariant"
+            android:background="#EEEEEE"
             android:src="@android:drawable/ic_menu_gallery" />
 
         <LinearLayout
@@ -37,7 +37,7 @@
                 android:text="Nama Produk"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="?attr/colorOnSurface" />
+                android:textColor="#333333" />
 
             <TextView
                 android:id="@+id/tvKelolaHarga"
@@ -54,7 +54,7 @@
                 android:layout_height="wrap_content"
                 android:text="Status: Tersedia"
                 android:textSize="12sp"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:textColor="#777777" />
         </LinearLayout>
 
         <LinearLayout

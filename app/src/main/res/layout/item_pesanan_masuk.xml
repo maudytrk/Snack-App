@@ -25,7 +25,7 @@
                 android:text="Nama Produk"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="?attr/colorOnSurface" />
+                android:textColor="#333333" />
 
             <TextView
                 android:id="@+id/tvPesananStatus"
@@ -44,7 +44,7 @@
             android:layout_height="wrap_content"
             android:text="Tanggal"
             android:textSize="11sp"
-            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textColor="#777777"
             android:layout_marginTop="2dp" />
 
         <TextView
@@ -53,7 +53,7 @@
             android:layout_height="wrap_content"
             android:text="Pembeli: Nama"
             android:textSize="13sp"
-            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textColor="#777777"
             android:layout_marginTop="4dp" />
 
         <TextView
@@ -62,7 +62,7 @@
             android:layout_height="wrap_content"
             android:text="Ruangan: - | Catatan: -"
             android:textSize="13sp"
-            android:textColor="?attr/colorOnSurface"
+            android:textColor="#333333"
             android:layout_marginTop="2dp" />
 
         <TextView

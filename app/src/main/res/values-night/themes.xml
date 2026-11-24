@@ -1,16 +1,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Dark Theme -->
-    <style name="Base.Theme.SnackApp" parent="Theme.Material3.DayNight.NoActionBar">
+    <!-- Sama dengan light theme — dark mode dihapus -->
+    <style name="Base.Theme.SnackApp" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/snack_primary</item>
-        <item name="colorPrimaryVariant">@color/snack_primary_dark</item>
         <item name="colorSecondary">@color/snack_accent</item>
-        <item name="android:colorBackground">@color/dark_background</item>
-        <item name="colorSurface">@color/dark_surface</item>
-        <item name="colorOnSurface">@color/dark_text_primary</item>
-        <item name="colorOnSurfaceVariant">@color/dark_text_secondary</item>
-        <item name="colorSurfaceVariant">@color/dark_surface_variant</item>
-        <item name="colorOutlineVariant">@color/dark_divider</item>
-        <item name="colorOutline">@color/dark_outline</item>
     </style>
 
     <style name="Theme.SnackApp" parent="Base.Theme.SnackApp" />

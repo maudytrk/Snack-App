@@ -1,57 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground">
+    android:background="#F9F9F9">
 
     <LinearLayout
         android:id="@+id/llHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingStart="16dp"
-        android:paddingEnd="8dp"
-        android:paddingTop="16dp"
-        android:paddingBottom="16dp"
-        android:background="?attr/colorSurface">
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:background="#FFFFFF">
 
-        <!-- Judul + subjudul -->
-        <LinearLayout
-            android:layout_width="0dp"
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:text="Katalog Camilan"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:textColor="#FF9800" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Katalog Camilan"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                android:textColor="#FF9800" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Jelajahi kelezatan dari seluruh penjual"
-                android:textSize="12sp"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:layout_marginTop="2dp" />
-        </LinearLayout>
-
-        <!-- Icon toggle dark mode sejajar dengan judul -->
-        <ImageButton
-            android:id="@+id/btnToggleDarkMode"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:src="@android:drawable/ic_menu_compass"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Toggle Dark Mode"
-            android:tint="?attr/colorOnSurface"
-            android:padding="6dp" />
-
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Jelajahi kelezatan dari seluruh penjual"
+            android:textSize="12sp"
+            android:textColor="#888888"
+            android:layout_marginTop="2dp" />
     </LinearLayout>
 
     <ProgressBar
@@ -66,7 +41,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Belum ada camilan yang dijual"
-        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textColor="#888888"
         android:layout_centerInParent="true"
         android:visibility="gone"/>
 

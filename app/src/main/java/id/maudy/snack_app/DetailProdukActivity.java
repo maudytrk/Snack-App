@@ -34,8 +34,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import id.maudy.snack_app.R;
-
 public class DetailProdukActivity extends AppCompatActivity {
 
     private ImageView imgGambar;
@@ -43,15 +41,14 @@ public class DetailProdukActivity extends AppCompatActivity {
     private LinearLayout llPenjualLayout, llPembeliLayout;
     private Button btnHapus, btnSoldOut, btnChatPenjual, btnBeli, btnAdminHapus;
 
-    private DatabaseReference databaseRoot;
-    private DatabaseReference produkRef, userRef, mChatRoomsRef;
+    private DatabaseReference databaseRoot, produkRef, mChatRoomsRef;
     private FirebaseAuth mAuth;
     private ValueEventListener detailProdukListener;
 
     private String idProduk, idPenjual, namaPenjual, currentUid, userRole;
     private Produk produkSakarang;
 
-    // Fields untuk fitur Rating dan Ulasan
+    // Rating & Ulasan
     private RecyclerView rvUlasan;
     private UlasanAdapter ulasanAdapter;
     private List<Ulasan> listUlasan = new ArrayList<>();
@@ -65,100 +62,107 @@ public class DetailProdukActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_detail_produk);
 
-        mAuth = FirebaseAuth.getInstance();
+        mAuth   = FirebaseAuth.getInstance();
         currentUid = (mAuth.getCurrentUser() != null) ? mAuth.getCurrentUser().getUid() : "";
 
         String URL_DATABASE = "https://snack-app-d6ffc-default-rtdb.asia-southeast1.firebasedatabase.app/";
-        databaseRoot = FirebaseDatabase.getInstance(URL_DATABASE).getReference();
+        databaseRoot  = FirebaseDatabase.getInstance(URL_DATABASE).getReference();
         mChatRoomsRef = databaseRoot.child("ChatRooms");
 
         idProduk = getIntent().getStringExtra("ID_PRODUK");
 
-        imgGambar = findViewById(R.id.imgDetailGambar);
-        tvHarga = findViewById(R.id.tvDetailHarga);
-        tvNama = findViewById(R.id.tvDetailNama);
-        tvKategori = findViewById(R.id.tvDetailKategori);
-        tvDeskripsi = findViewById(R.id.tvDetailDeskripsi);
-        tvBadgeSoldOut = findViewById(R.id.tvDetailBadgeSoldOut);
+        // === Bind semua view ===
+        imgGambar        = findViewById(R.id.imgDetailGambar);
+        tvHarga          = findViewById(R.id.tvDetailHarga);
+        tvNama           = findViewById(R.id.tvDetailNama);
+        tvKategori       = findViewById(R.id.tvDetailKategori);
+        tvDeskripsi      = findViewById(R.id.tvDetailDeskripsi);
+        tvBadgeSoldOut   = findViewById(R.id.tvDetailBadgeSoldOut);
         tvProdukHabisText = findViewById(R.id.tvDetailProdukHabis);
-        tvStok = findViewById(R.id.tvDetailStok);
+        tvStok           = findViewById(R.id.tvDetailStok);
+        llPenjualLayout  = findViewById(R.id.llAksiPenjual);
+        llPembeliLayout  = findViewById(R.id.llAksiPembeli);
+        btnHapus         = findViewById(R.id.btnDetailHapus);
+        btnSoldOut       = findViewById(R.id.btnDetailSoldOut);
+        btnChatPenjual   = findViewById(R.id.btnDetailChatPenjual);
+        btnBeli          = findViewById(R.id.btnDetailBeli);
+        btnAdminHapus    = findViewById(R.id.btnAdminHapus);
 
-        llPenjualLayout = findViewById(R.id.llAksiPenjual);
-        llPembeliLayout = findViewById(R.id.llAksiPembeli);
+        // === Bind Rating & Ulasan views ===
+        rvUlasan         = findViewById(R.id.rvUlasan);
+        btnBeriUlasan    = findViewById(R.id.btnBeriUlasan);
+        tvRataRating     = findViewById(R.id.tvRataRating);
+        tvJumlahUlasan   = findViewById(R.id.tvJumlahUlasan);
+        ratingBarRataRata = findViewById(R.id.ratingBarRataRata);
 
-        btnHapus = findViewById(R.id.btnDetailHapus);
-        btnSoldOut = findViewById(R.id.btnDetailSoldOut);
-        btnChatPenjual = findViewById(R.id.btnDetailChatPenjual);
-        btnBeli = findViewById(R.id.btnDetailBeli);
-        btnAdminHapus = findViewById(R.id.btnAdminHapus);
-
-        if (idProduk != null) {
-            produkRef = databaseRoot.child("Produk").child(idProduk);
-            checkUserRoleAndFetchProduk();
-        } else {
-            Toast.makeText(this, "ID Produk tidak valid", Toast.LENGTH_SHORT).show();
-            finish();
+        // === Setup RecyclerView Ulasan ===
+        if (rvUlasan != null) {
+            ulasanAdapter = new UlasanAdapter(this, listUlasan);
+            rvUlasan.setLayoutManager(new LinearLayoutManager(this));
+            rvUlasan.setAdapter(ulasanAdapter);
+            rvUlasan.setNestedScrollingEnabled(false);
         }
 
-        if (btnSoldOut != null) btnSoldOut.setOnClickListener(v -> setProdukSoldOut());
-        if (btnHapus != null) btnHapus.setOnClickListener(v -> konfirmasiHapusProduk());
-        if (btnChatPenjual != null) btnChatPenjual.setOnClickListener(v -> bukaRoomChatWhatsAppStyle());
+        if (btnBeriUlasan != null) {
+            btnBeriUlasan.setVisibility(View.GONE);
+            btnBeriUlasan.setOnClickListener(v -> tampilkanDialogUlasan());
+        }
 
-        btnBeli.setOnClickListener(v -> {
-            if (mAuth.getCurrentUser() == null) {
-                Toast.makeText(this, "Silakan login untuk membeli", Toast.LENGTH_SHORT).show();
-                startActivity(new Intent(this, LoginActivity.class));
-                return;
-            }
-            if (produkSakarang != null) {
+        // === Setup tombol aksi (null-safe) ===
+        if (btnSoldOut    != null) btnSoldOut.setOnClickListener(v -> setProdukSoldOut());
+        if (btnHapus      != null) btnHapus.setOnClickListener(v -> konfirmasiHapusProduk());
+        if (btnChatPenjual != null) btnChatPenjual.setOnClickListener(v -> bukaRoomChatWhatsAppStyle());
+        if (btnAdminHapus != null) btnAdminHapus.setOnClickListener(v -> showDialogHapusAdmin());
+
+        if (btnBeli != null) {
+            btnBeli.setOnClickListener(v -> {
+                if (mAuth.getCurrentUser() == null) {
+                    Toast.makeText(this, "Silakan login untuk membeli", Toast.LENGTH_SHORT).show();
+                    startActivity(new Intent(this, LoginActivity.class));
+                    return;
+                }
+                if (produkSakarang == null) return;
                 if (produkSakarang.getStok() <= 0) {
                     Toast.makeText(this, "Produk habis terjual", Toast.LENGTH_SHORT).show();
                     return;
                 }
                 Intent intent = new Intent(DetailProdukActivity.this, CheckoutActivity.class);
-                intent.putExtra("ID_PRODUK", idProduk);
-                intent.putExtra("NAMA_PRODUK", produkSakarang.getNama());
-                intent.putExtra("HARGA_DISPLAY", produkSakarang.getHarga());
-                intent.putExtra("HARGA_ASLI", produkSakarang.getHargaAsli());
-                intent.putExtra("ID_PENJUAL", idPenjual);
+                intent.putExtra("ID_PRODUK",    idProduk);
+                intent.putExtra("NAMA_PRODUK",  produkSakarang.getNama());
+                intent.putExtra("HARGA_DISPLAY",produkSakarang.getHarga());
+                intent.putExtra("HARGA_ASLI",   produkSakarang.getHargaAsli());
+                intent.putExtra("ID_PENJUAL",   idPenjual);
                 startActivity(intent);
-            }
-        });
-        
-        if (btnAdminHapus != null) {
-            btnAdminHapus.setOnClickListener(v -> showDialogHapusAdmin());
+            });
         }
 
-        // Inisialisasi komponen Rating dan Ulasan
-        rvUlasan = findViewById(R.id.rvUlasan);
-        btnBeriUlasan = findViewById(R.id.btnBeriUlasan);
-        tvRataRating = findViewById(R.id.tvRataRating);
-        tvJumlahUlasan = findViewById(R.id.tvJumlahUlasan);
-        ratingBarRataRata = findViewById(R.id.ratingBarRataRata);
-
-        ulasanAdapter = new UlasanAdapter(this, listUlasan);
-        rvUlasan.setLayoutManager(new LinearLayoutManager(this));
-        rvUlasan.setAdapter(ulasanAdapter);
-
-        btnBeriUlasan.setOnClickListener(v -> tampilkanDialogUlasan());
-
-        if (idProduk != null) {
+        // === Load data produk & ulasan ===
+        if (idProduk != null && !idProduk.isEmpty()) {
+            produkRef = databaseRoot.child("Produk").child(idProduk);
             ulasanRef = databaseRoot.child("Ulasan").child(idProduk);
+            checkUserRoleAndFetchProduk();
             muatUlasan();
+        } else {
+            Toast.makeText(this, "ID Produk tidak valid", Toast.LENGTH_SHORT).show();
+            finish();
         }
     }
 
+    // ─── Fetch role user lalu ambil detail produk ─────────────────────────────
     private void checkUserRoleAndFetchProduk() {
         if (!currentUid.isEmpty()) {
-            databaseRoot.child("Users").child(currentUid).child("role").addListenerForSingleValueEvent(new ValueEventListener() {
-                @Override
-                public void onDataChange(@NonNull DataSnapshot snapshot) {
-                    userRole = snapshot.getValue(String.class);
-                    ambilDetailProduk();
-                }
-                @Override
-                public void onCancelled(@NonNull DatabaseError error) {}
-            });
+            databaseRoot.child("Users").child(currentUid).child("role")
+                    .addListenerForSingleValueEvent(new ValueEventListener() {
+                        @Override
+                        public void onDataChange(@NonNull DataSnapshot snapshot) {
+                            userRole = snapshot.getValue(String.class);
+                            ambilDetailProduk();
+                        }
+                        @Override
+                        public void onCancelled(@NonNull DatabaseError error) {
+                            ambilDetailProduk();
+                        }
+                    });
         } else {
             ambilDetailProduk();
         }
@@ -168,252 +172,146 @@ public class DetailProdukActivity extends AppCompatActivity {
         detailProdukListener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (isFinishing() || !snapshot.exists()) return;
-
+                if (isFinishing()) return;
                 produkSakarang = snapshot.getValue(Produk.class);
-                if (produkSakarang != null) {
-                    idPenjual = produkSakarang.getIdPenjual();
+                if (produkSakarang == null) { finish(); return; }
 
-                    tvNama.setText(produkSakarang.getNama());
-                    tvHarga.setText("Rp " + produkSakarang.getHarga());
-                    tvKategori.setText("Kategori: " + produkSakarang.getKategori());
-                    tvDeskripsi.setText(produkSakarang.getDeskripsi());
-                    
-                    if (tvStok != null) {
-                        tvStok.setText("Stok: " + produkSakarang.getStok());
-                    }
-
-                    String base64Image = produkSakarang.getGambarBase64();
-                    if (base64Image != null && !base64Image.isEmpty()) {
-                        try {
-                            byte[] decodedBytes = Base64.decode(base64Image, Base64.DEFAULT);
-                            Bitmap bitmap = BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.length);
-                            imgGambar.setImageBitmap(bitmap);
-                        } catch (Exception e) {
-                            imgGambar.setImageResource(android.R.drawable.ic_menu_report_image);
-                        }
-                    }
-
-                    if (idPenjual != null) {
-                        ambilNamaPenjual(idPenjual);
-                    }
-
-                    aturTampilanAksiBawah(produkSakarang.getStatus());
-                }
+                idPenjual = produkSakarang.getIdPenjual();
+                tampilkanDetailProduk(produkSakarang);
+                ambilNamaPenjual(idPenjual);
             }
-
             @Override
             public void onCancelled(@NonNull DatabaseError error) {}
         };
         produkRef.addValueEventListener(detailProdukListener);
     }
 
-    private void ambilNamaPenjual(String uidPenjual) {
-        userRef = databaseRoot.child("Users").child(uidPenjual);
-        userRef.addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (isFinishing()) return;
-                if (snapshot.exists()) {
-                    namaPenjual = snapshot.child("nama").getValue(String.class);
-                }
-            }
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {}
-        });
-    }
+    private void tampilkanDetailProduk(Produk p) {
+        if (tvNama      != null) tvNama.setText(p.getNama());
+        if (tvKategori  != null) tvKategori.setText(p.getKategori());
+        if (tvDeskripsi != null) tvDeskripsi.setText(p.getDeskripsi());
+        if (tvHarga     != null) tvHarga.setText("Rp " + p.getHarga());
+        if (tvStok      != null) tvStok.setText("Stok: " + p.getStok());
 
-    private void aturTampilanAksiBawah(String status) {
-        if ("Sold Out".equalsIgnoreCase(status) || (produkSakarang != null && produkSakarang.getStok() <= 0)) {
-            tvBadgeSoldOut.setVisibility(View.VISIBLE);
-        } else {
-            tvBadgeSoldOut.setVisibility(View.GONE);
+        // Gambar
+        if (imgGambar != null && p.getGambar() != null && !p.getGambar().isEmpty()) {
+            try {
+                byte[] bytes = Base64.decode(p.getGambar(), Base64.DEFAULT);
+                Bitmap bm = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                if (bm != null) imgGambar.setImageBitmap(bm);
+            } catch (Exception ignored) {}
         }
 
-        if (currentUid.equals(idPenjual)) {
+        // Status sold out
+        boolean habis = p.getStok() <= 0;
+        if (tvBadgeSoldOut    != null) tvBadgeSoldOut.setVisibility(habis ? View.VISIBLE : View.GONE);
+        if (tvProdukHabisText != null) tvProdukHabisText.setVisibility(habis ? View.VISIBLE : View.GONE);
+
+        // Tombol sesuai role
+        applyRoleVisibility(habis);
+    }
+
+    private void applyRoleVisibility(boolean habis) {
+        if (llPenjualLayout == null || llPembeliLayout == null) return;
+
+        boolean isPenjual = currentUid.equals(idPenjual);
+        boolean isAdmin   = "admin".equals(userRole);
+
+        if (isAdmin) {
+            if (btnAdminHapus != null) btnAdminHapus.setVisibility(View.VISIBLE);
+            llPenjualLayout.setVisibility(View.GONE);
+            llPembeliLayout.setVisibility(View.GONE);
+        } else if (isPenjual) {
             llPenjualLayout.setVisibility(View.VISIBLE);
             llPembeliLayout.setVisibility(View.GONE);
-            if (btnAdminHapus != null) btnAdminHapus.setVisibility(View.GONE);
-
-            if ("Sold Out".equalsIgnoreCase(status) || (produkSakarang != null && produkSakarang.getStok() <= 0)) {
-                btnSoldOut.setEnabled(false);
-                btnSoldOut.setText("SOLD OUT");
-                btnSoldOut.setBackgroundTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.GRAY));
-            } else {
-                btnSoldOut.setEnabled(true);
-                btnSoldOut.setText("SOLD OUT");
-                btnSoldOut.setBackgroundTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#607D8B")));
-            }
         } else {
             llPenjualLayout.setVisibility(View.GONE);
-            llPembeliLayout.setVisibility(View.VISIBLE);
-            
-            if ("admin".equals(userRole)) {
-                if (btnAdminHapus != null) btnAdminHapus.setVisibility(View.VISIBLE);
+            if (!habis) {
+                llPembeliLayout.setVisibility(View.VISIBLE);
+                if (btnBeli          != null) btnBeli.setVisibility(View.VISIBLE);
+                if (tvProdukHabisText != null) tvProdukHabisText.setVisibility(View.GONE);
             } else {
-                if (btnAdminHapus != null) btnAdminHapus.setVisibility(View.GONE);
-            }
-
-            if ("Sold Out".equalsIgnoreCase(status) || (produkSakarang != null && produkSakarang.getStok() <= 0)) {
-                btnChatPenjual.setVisibility(View.GONE);
-                btnBeli.setVisibility(View.GONE);
-                tvProdukHabisText.setVisibility(View.VISIBLE);
-            } else {
-                btnChatPenjual.setVisibility(View.VISIBLE);
-                btnBeli.setVisibility(View.VISIBLE);
-                tvProdukHabisText.setVisibility(View.GONE);
+                llPembeliLayout.setVisibility(View.VISIBLE);
+                if (btnBeli          != null) btnBeli.setVisibility(View.GONE);
+                if (tvProdukHabisText != null) tvProdukHabisText.setVisibility(View.VISIBLE);
             }
         }
     }
 
-    private void setProdukSoldOut() {
-        if (produkRef != null) {
-            produkRef.child("status").setValue("Sold Out")
-                    .addOnSuccessListener(aVoid -> Toast.makeText(DetailProdukActivity.this, "Produk diset Sold Out", Toast.LENGTH_SHORT).show());
-        }
-    }
-
-    private void konfirmasiHapusProduk() {
-        new AlertDialog.Builder(this)
-                .setTitle("Hapus Produk")
-                .setMessage("Hapus iklan ini?")
-                .setPositiveButton("Hapus", (dialog, which) -> {
-                    if (produkRef != null) {
-                        produkRef.removeValue().addOnCompleteListener(task -> {
-                            if (task.isSuccessful()) finish();
-                        });
+    private void ambilNamaPenjual(String uid) {
+        if (uid == null) return;
+        databaseRoot.child("Users").child(uid).child("nama")
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        namaPenjual = snapshot.getValue(String.class);
                     }
-                })
-                .setNegativeButton("Batal", null)
-                .show();
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {}
+                });
     }
 
-    private void showDialogHapusAdmin() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("Hapus Postingan Penjual");
-
-        final EditText input = new EditText(this);
-        input.setHint("Masukkan alasan penghapusan...");
-        builder.setView(input);
-
-        builder.setPositiveButton("Hapus & Kirim Chat", (dialog, which) -> {
-            String alasan = input.getText().toString().trim();
-            if (alasan.isEmpty()) {
-                Toast.makeText(this, "Alasan harus diisi", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            prosesHapusAdmin(alasan);
-        });
-        builder.setNegativeButton("Batal", null);
-        builder.show();
-    }
-
-    private void prosesHapusAdmin(String alasan) {
-        if (produkSakarang == null) return;
-        String pesan = "Postingan produk Anda \"" + produkSakarang.getNama() + "\" telah dihapus oleh Admin.\nAlasan: " + alasan;
-        
-        produkRef.removeValue().addOnCompleteListener(task -> {
-            if (task.isSuccessful()) {
-                kirimPesanOtomatis(idPenjual, pesan);
-                Toast.makeText(DetailProdukActivity.this, "Postingan berhasil dihapus", Toast.LENGTH_SHORT).show();
-                finish();
-            }
-        });
-    }
-
-    private void kirimPesanOtomatis(String targetUid, String pesan) {
-        if (currentUid.isEmpty()) return;
-
-        String roomId = currentUid.compareTo(targetUid) < 0 ? currentUid + "_" + targetUid : targetUid + "_" + currentUid;
-        String messageId = mChatRoomsRef.child(roomId).child("messages").push().getKey();
-        
-        Message msg = new Message(messageId, currentUid, pesan, System.currentTimeMillis());
-        
-        if (messageId != null) {
-            mChatRoomsRef.child(roomId).child("messages").child(messageId).setValue(msg);
-            Map<String, Object> chatInfo = new HashMap<>();
-            chatInfo.put("lastMessage", pesan);
-            chatInfo.put("timestamp", System.currentTimeMillis());
-            mChatRoomsRef.child(roomId).updateChildren(chatInfo);
-        }
-    }
-
-    private void bukaRoomChatWhatsAppStyle() {
-        if (mAuth.getCurrentUser() == null) {
-            startActivity(new Intent(this, LoginActivity.class));
-            return;
-        }
-        if (idPenjual == null) return;
-        String generatedRoomId = (currentUid.compareTo(idPenjual) < 0) ? currentUid + "_" + idPenjual : idPenjual + "_" + currentUid;
-        Intent intent = new Intent(DetailProdukActivity.this, RoomChatActivity.class);
-        intent.putExtra("ROOM_ID", generatedRoomId);
-        intent.putExtra("LAWAN_ID", idPenjual);
-        intent.putExtra("LAWAN_NAMA", namaPenjual != null ? namaPenjual : "Penjual");
-        startActivity(intent);
-    }
-
+    // ─── Rating & Ulasan ─────────────────────────────────────────────────────
     private void muatUlasan() {
+        if (ulasanRef == null) return;
         ulasanRef.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 if (isFinishing()) return;
                 listUlasan.clear();
-                float totalRating = 0;
-                int count = 0;
+                float total = 0;
+                int count   = 0;
                 for (DataSnapshot snap : snapshot.getChildren()) {
                     Ulasan u = snap.getValue(Ulasan.class);
                     if (u != null) {
                         listUlasan.add(u);
-                        totalRating += u.getRating();
+                        total += u.getRating();
                         count++;
                     }
                 }
-                ulasanAdapter.notifyDataSetChanged();
+                if (ulasanAdapter != null) ulasanAdapter.notifyDataSetChanged();
+
                 if (count > 0) {
-                    float rata = totalRating / count;
-                    tvRataRating.setText(String.format(Locale.getDefault(), "%.1f", rata));
-                    ratingBarRataRata.setRating(rata);
-                    tvJumlahUlasan.setText(count + " ulasan");
+                    float rata = total / count;
+                    if (tvRataRating     != null) tvRataRating.setText(String.format(Locale.getDefault(), "%.1f", rata));
+                    if (ratingBarRataRata != null) ratingBarRataRata.setRating(rata);
+                    if (tvJumlahUlasan   != null) tvJumlahUlasan.setText(count + " ulasan");
                 } else {
-                    tvRataRating.setText("0.0");
-                    ratingBarRataRata.setRating(0);
-                    tvJumlahUlasan.setText("Belum ada ulasan");
+                    if (tvRataRating     != null) tvRataRating.setText("0.0");
+                    if (ratingBarRataRata != null) ratingBarRataRata.setRating(0);
+                    if (tvJumlahUlasan   != null) tvJumlahUlasan.setText("Belum ada ulasan");
                 }
-                cekTampilkanTombolUlasan();
+                cekTombolUlasan();
             }
             @Override
             public void onCancelled(@NonNull DatabaseError error) {}
         });
     }
 
-    private void cekTampilkanTombolUlasan() {
-        if (mAuth.getCurrentUser() == null || currentUid.isEmpty()) return;
-        // Cek apakah user adalah penjual produk ini
-        if (currentUid.equals(idPenjual)) {
-            btnBeriUlasan.setVisibility(View.GONE);
-            return;
-        }
-        // Cek apakah user sudah pernah beri ulasan
+    private void cekTombolUlasan() {
+        if (btnBeriUlasan == null || mAuth.getCurrentUser() == null || currentUid.isEmpty()) return;
+        if (currentUid.equals(idPenjual)) { btnBeriUlasan.setVisibility(View.GONE); return; }
+
+        // Sudah beri ulasan?
         for (Ulasan u : listUlasan) {
             if (currentUid.equals(u.getIdPembeli())) {
                 btnBeriUlasan.setVisibility(View.GONE);
                 return;
             }
         }
-        // Cek apakah user sudah pernah beli produk ini di node Transaksi
+
+        // Cek apakah sudah pernah beli
         databaseRoot.child("Transaksi").orderByChild("idPembeli").equalTo(currentUid)
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
                         boolean sudahBeli = false;
                         for (DataSnapshot snap : snapshot.getChildren()) {
-                            String produkId = snap.child("idProduk").getValue(String.class);
-                            if (idProduk != null && idProduk.equals(produkId)) {
-                                sudahBeli = true;
-                                break;
-                            }
+                            String pid = snap.child("idProduk").getValue(String.class);
+                            if (idProduk != null && idProduk.equals(pid)) { sudahBeli = true; break; }
                         }
-                        btnBeriUlasan.setVisibility(sudahBeli ? View.VISIBLE : View.GONE);
+                        if (btnBeriUlasan != null)
+                            btnBeriUlasan.setVisibility(sudahBeli ? View.VISIBLE : View.GONE);
                     }
                     @Override
                     public void onCancelled(@NonNull DatabaseError error) {}
@@ -422,62 +320,118 @@ public class DetailProdukActivity extends AppCompatActivity {
 
     private void tampilkanDialogUlasan() {
         Dialog dialog = new Dialog(this);
-        View dialogView = getLayoutInflater().inflate(R.layout.dialog_beri_ulasan, null);
-        dialog.setContentView(dialogView);
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setLayout(
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-            );
-        }
+        View v = getLayoutInflater().inflate(R.layout.dialog_beri_ulasan, null);
+        dialog.setContentView(v);
+        if (dialog.getWindow() != null)
+            dialog.getWindow().setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
 
-        RatingBar rbDialog = dialogView.findViewById(R.id.ratingBarDialog);
-        EditText etKomentar = dialogView.findViewById(R.id.etKomentarDialog);
-        Button btnKirim = dialogView.findViewById(R.id.btnKirimUlasan);
-        Button btnBatal = dialogView.findViewById(R.id.btnBatalUlasan);
+        RatingBar rb     = v.findViewById(R.id.ratingBarDialog);
+        EditText  et     = v.findViewById(R.id.etKomentarDialog);
+        Button    btnKirim = v.findViewById(R.id.btnKirimUlasan);
+        Button    btnBatal = v.findViewById(R.id.btnBatalUlasan);
 
-        btnBatal.setOnClickListener(v -> dialog.dismiss());
+        if (btnBatal != null) btnBatal.setOnClickListener(x -> dialog.dismiss());
+        if (btnKirim != null) btnKirim.setOnClickListener(x -> {
+            float rating  = rb != null ? rb.getRating() : 0;
+            String komentar = et != null ? et.getText().toString().trim() : "";
+            if (rating == 0) { Toast.makeText(this, "Pilih bintang rating dulu", Toast.LENGTH_SHORT).show(); return; }
+            if (komentar.isEmpty()) { Toast.makeText(this, "Tulis komentar dulu", Toast.LENGTH_SHORT).show(); return; }
 
-        btnKirim.setOnClickListener(v -> {
-            float rating = rbDialog.getRating();
-            String komentar = etKomentar.getText().toString().trim();
-            if (rating == 0) {
-                Toast.makeText(this, "Pilih bintang rating terlebih dahulu", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            if (komentar.isEmpty()) {
-                Toast.makeText(this, "Tulis komentar terlebih dahulu", Toast.LENGTH_SHORT).show();
-                return;
-            }
             databaseRoot.child("Users").child(currentUid).child("nama")
                     .addListenerForSingleValueEvent(new ValueEventListener() {
                         @Override
                         public void onDataChange(@NonNull DataSnapshot snapshot) {
-                            String namaUser = snapshot.getValue(String.class);
-                            if (namaUser == null) namaUser = "Pengguna";
-                            String idUlasan = ulasanRef.push().getKey();
-                            Ulasan ulasan = new Ulasan(idUlasan, currentUid, namaUser, rating, komentar, System.currentTimeMillis());
-                            if (idUlasan != null) {
-                                ulasanRef.child(idUlasan).setValue(ulasan)
-                                        .addOnSuccessListener(aVoid -> {
-                                            Toast.makeText(DetailProdukActivity.this, "Ulasan berhasil dikirim!", Toast.LENGTH_SHORT).show();
+                            String nama = snapshot.getValue(String.class);
+                            if (nama == null) nama = "Pengguna";
+                            String idU = ulasanRef.push().getKey();
+                            Ulasan ulasan = new Ulasan(idU, currentUid, nama, rating, komentar, System.currentTimeMillis());
+                            if (idU != null) {
+                                ulasanRef.child(idU).setValue(ulasan)
+                                        .addOnSuccessListener(a -> {
+                                            Toast.makeText(DetailProdukActivity.this, "Ulasan terkirim!", Toast.LENGTH_SHORT).show();
                                             dialog.dismiss();
                                         });
                             }
                         }
-                        @Override
-                        public void onCancelled(@NonNull DatabaseError error) {}
+                        @Override public void onCancelled(@NonNull DatabaseError error) {}
                     });
         });
-
         dialog.show();
+    }
+
+    // ─── Aksi Penjual ────────────────────────────────────────────────────────
+    private void setProdukSoldOut() {
+        if (produkRef == null) return;
+        produkRef.child("stok").setValue(0).addOnSuccessListener(a ->
+                Toast.makeText(this, "Produk ditandai habis", Toast.LENGTH_SHORT).show());
+    }
+
+    private void konfirmasiHapusProduk() {
+        new AlertDialog.Builder(this)
+                .setTitle("Hapus Produk")
+                .setMessage("Yakin ingin menghapus produk ini?")
+                .setPositiveButton("Ya, Hapus", (d, w) -> {
+                    if (produkRef != null) produkRef.removeValue().addOnSuccessListener(a -> {
+                        Toast.makeText(this, "Produk dihapus", Toast.LENGTH_SHORT).show();
+                        finish();
+                    });
+                })
+                .setNegativeButton("Batal", null).show();
+    }
+
+    private void showDialogHapusAdmin() {
+        EditText etAlasan = new EditText(this);
+        etAlasan.setHint("Tulis alasan penghapusan...");
+        new AlertDialog.Builder(this)
+                .setTitle("Hapus Postingan (Admin)")
+                .setView(etAlasan)
+                .setPositiveButton("Hapus", (d, w) -> prosesHapusAdmin(etAlasan.getText().toString().trim()))
+                .setNegativeButton("Batal", null).show();
+    }
+
+    private void prosesHapusAdmin(String alasan) {
+        if (produkSakarang == null || produkRef == null) return;
+        String pesan = "Postingan \"" + produkSakarang.getNama() + "\" dihapus Admin.\nAlasan: " + alasan;
+        produkRef.removeValue().addOnCompleteListener(task -> {
+            if (task.isSuccessful()) {
+                kirimPesanOtomatis(idPenjual, pesan);
+                Toast.makeText(this, "Postingan dihapus", Toast.LENGTH_SHORT).show();
+                finish();
+            }
+        });
+    }
+
+    private void kirimPesanOtomatis(String targetUid, String pesan) {
+        if (currentUid.isEmpty() || targetUid == null) return;
+        String roomId = currentUid.compareTo(targetUid) < 0
+                ? currentUid + "_" + targetUid : targetUid + "_" + currentUid;
+        String msgId = mChatRoomsRef.child(roomId).child("messages").push().getKey();
+        if (msgId == null) return;
+        Message msg = new Message(msgId, currentUid, pesan, System.currentTimeMillis());
+        mChatRoomsRef.child(roomId).child("messages").child(msgId).setValue(msg);
+        Map<String, Object> info = new HashMap<>();
+        info.put("lastMessage", pesan);
+        info.put("timestamp", System.currentTimeMillis());
+        mChatRoomsRef.child(roomId).updateChildren(info);
+    }
+
+    private void bukaRoomChatWhatsAppStyle() {
+        if (mAuth.getCurrentUser() == null) { startActivity(new Intent(this, LoginActivity.class)); return; }
+        if (idPenjual == null) return;
+        String roomId = currentUid.compareTo(idPenjual) < 0
+                ? currentUid + "_" + idPenjual : idPenjual + "_" + currentUid;
+        Intent intent = new Intent(this, RoomChatActivity.class);
+        intent.putExtra("ROOM_ID",    roomId);
+        intent.putExtra("LAWAN_ID",   idPenjual);
+        intent.putExtra("LAWAN_NAMA", namaPenjual != null ? namaPenjual : "Penjual");
+        startActivity(intent);
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (produkRef != null && detailProdukListener != null) {
+        if (produkRef != null && detailProdukListener != null)
             produkRef.removeEventListener(detailProdukListener);
-        }
     }
 }

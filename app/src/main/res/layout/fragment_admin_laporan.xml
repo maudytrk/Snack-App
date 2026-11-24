@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="16dp"
-    android:background="?android:attr/colorBackground">
+    android:background="#F9F9F9">
 
     <TextView
         android:layout_width="wrap_content"
@@ -13,7 +13,7 @@
         android:text="Laporan Pendapatan Admin (10%)"
         android:textSize="20sp"
         android:textStyle="bold"
-        android:textColor="?attr/colorOnSurface"
+        android:textColor="#333333"
         android:layout_marginBottom="16dp"/>
 
     <androidx.cardview.widget.CardView
@@ -55,7 +55,7 @@
         android:layout_height="wrap_content"
         android:text="Daftar Transaksi Realtime"
         android:textStyle="bold"
-        android:textColor="?attr/colorOnSurface"
+        android:textColor="#333333"
         android:layout_marginBottom="8dp"/>
 
     <androidx.recyclerview.widget.RecyclerView

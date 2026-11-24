@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground">
+    android:background="#F9F9F9">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -25,7 +25,7 @@
                 android:layout_height="wrap_content"
                 android:text="Anda belum terdaftar sebagai penjual."
                 android:textSize="18sp"
-                android:textColor="?attr/colorOnSurface"
+                android:textColor="#333333"
                 android:gravity="center"
                 android:layout_marginBottom="20dp" />
 
@@ -70,14 +70,14 @@
                 android:layout_height="wrap_content"
                 android:text="Foto Produk Camilan"
                 android:textStyle="bold"
-                android:textColor="?attr/colorOnSurface"
+                android:textColor="#333333"
                 android:layout_marginBottom="8dp"/>
 
             <ImageView
                 android:id="@+id/imgJualPreview"
                 android:layout_width="match_parent"
                 android:layout_height="200dp"
-                android:background="?attr/colorOutlineVariant"
+                android:background="#E0E0E0"
                 android:scaleType="centerCrop"
                 android:src="@android:drawable/ic_menu_camera"
                 android:clickable="true"
@@ -127,7 +127,7 @@
                 android:layout_height="wrap_content"
                 android:text="Pilih Kategori"
                 android:textStyle="bold"
-                android:textColor="?attr/colorOnSurface"
+                android:textColor="#333333"
                 android:layout_marginBottom="8dp"/>
 
             <Spinner

@@ -2,7 +2,7 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface">
+    android:background="#FFFFFF">
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvChatList"
@@ -15,6 +15,6 @@
         android:layout_height="wrap_content"
         android:text="Belum ada percakapan"
         android:layout_centerInParent="true"
-        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textColor="#777777"
         android:visibility="gone"/>
 </RelativeLayout>

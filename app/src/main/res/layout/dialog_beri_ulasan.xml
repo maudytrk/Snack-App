@@ -4,7 +4,7 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:padding="24dp"
-    android:background="?attr/colorSurface">
+    android:background="#FFFFFF">
 
     <TextView
         android:layout_width="wrap_content"
@@ -12,7 +12,7 @@
         android:text="Beri Ulasan Produk"
         android:textStyle="bold"
         android:textSize="18sp"
-        android:textColor="?attr/colorOnSurface"
+        android:textColor="#333333"
         android:layout_marginBottom="16dp"/>
 
     <TextView
@@ -20,7 +20,7 @@
         android:layout_height="wrap_content"
         android:text="Rating kamu:"
         android:textSize="14sp"
-        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textColor="#777777"
         android:layout_marginBottom="8dp"/>
 
     <RatingBar
@@ -36,7 +36,7 @@
         android:layout_height="wrap_content"
         android:text="Komentar:"
         android:textSize="14sp"
-        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textColor="#777777"
         android:layout_marginBottom="8dp"/>
 
     <EditText

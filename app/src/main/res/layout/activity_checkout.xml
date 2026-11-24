@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground">
+    android:background="#F9F9F9">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -17,7 +17,7 @@
             android:text="Konfirmasi Pembelian"
             android:textSize="22sp"
             android:textStyle="bold"
-            android:textColor="?attr/colorOnSurface"
+            android:textColor="#333333"
             android:layout_marginBottom="24dp"/>
 
         <androidx.cardview.widget.CardView
@@ -40,12 +40,12 @@
                     android:text="Nama Produk"
                     android:textSize="20sp"
                     android:textStyle="bold"
-                    android:textColor="?attr/colorOnSurface"/>
+                    android:textColor="#333333"/>
 
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="?attr/colorSurfaceVariant"
+                    android:background="#EEEEEE"
                     android:layout_marginVertical="16dp"/>
 
                 <LinearLayout
@@ -60,7 +60,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="Jumlah Pesanan"
-                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textColor="#777777"
                         android:textSize="16sp"/>
 
                     <EditText
@@ -81,7 +81,7 @@
                         android:layout_height="wrap_content"
                         android:text="Total Pembayaran"
                         android:textSize="16sp"
-                        android:textColor="?attr/colorOnSurfaceVariant"/>
+                        android:textColor="#777777"/>
                     <TextView
                         android:id="@+id/tvCheckoutTotalBayar"
                         android:layout_width="wrap_content"
@@ -101,7 +101,7 @@
             android:layout_height="wrap_content"
             android:text="Detail Pengantaran"
             android:textStyle="bold"
-            android:textColor="?attr/colorOnSurface"
+            android:textColor="#333333"
             android:layout_marginBottom="8dp"/>
 
         <EditText
@@ -130,7 +130,7 @@
             android:layout_height="wrap_content"
             android:text="Instruksi Pembayaran"
             android:textStyle="bold"
-            android:textColor="?attr/colorOnSurface"
+            android:textColor="#333333"
             android:layout_marginBottom="8dp"/>
 
         <TextView
