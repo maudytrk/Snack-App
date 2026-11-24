@@ -40,7 +40,8 @@ public class PengaturanActivity extends AppCompatActivity {
                 .setTitle("Keluar Akun")
                 .setMessage("Apakah Anda yakin ingin keluar dari aplikasi SnackieSnack?")
                 .setPositiveButton("Ya, Keluar", (dialog, which) -> {
-                    // Eksekusi fungsi logout bawaan Firebase Auth
+                    // Reset timer sesi sebelum logout
+                    SnackApplication.resetSession(getApplication());
                     mAuth.signOut();
 
                     Toast.makeText(PengaturanActivity.this, "Berhasil keluar akun!", Toast.LENGTH_SHORT).show();
