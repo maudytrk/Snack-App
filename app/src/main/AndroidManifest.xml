@@ -92,6 +92,11 @@
             android:label="Pesanan Masuk"
             android:theme="@style/Theme.AppCompat.Light.DarkActionBar" />
 
+        <activity
+            android:name=".NotifikasiActivity"
+            android:exported="false"
+            android:label="Notifikasi" />
+
     </application>
 
 </manifest>

@@ -8,46 +8,41 @@ import android.content.Intent;
 import android.os.Build;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.DatabaseReference;
 
 public class NotificationHelper {
 
-    // Channel IDs
     public static final String CHANNEL_CHAT    = "channel_chat";
     public static final String CHANNEL_PESANAN = "channel_pesanan";
     public static final String CHANNEL_ULASAN  = "channel_ulasan";
 
-    // Notification IDs (unik per jenis)
     private static final int NOTIF_CHAT    = 1001;
     private static final int NOTIF_PESANAN = 1002;
     private static final int NOTIF_ULASAN  = 1003;
 
-    /**
-     * Harus dipanggil sekali saat app start (dari SnackApplication)
-     */
+    private static final String URL_DB =
+            "https://snack-app-d6ffc-default-rtdb.asia-southeast1.firebasedatabase.app/";
+
     public static void buatSemuaChannel(Context ctx) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationManager nm = ctx.getSystemService(NotificationManager.class);
-
             nm.createNotificationChannel(new NotificationChannel(
-                    CHANNEL_CHAT, "Pesan Chat",
-                    NotificationManager.IMPORTANCE_HIGH));
-
+                    CHANNEL_CHAT, "Pesan Chat", NotificationManager.IMPORTANCE_HIGH));
             nm.createNotificationChannel(new NotificationChannel(
-                    CHANNEL_PESANAN, "Pesanan",
-                    NotificationManager.IMPORTANCE_HIGH));
-
+                    CHANNEL_PESANAN, "Pesanan", NotificationManager.IMPORTANCE_HIGH));
             nm.createNotificationChannel(new NotificationChannel(
-                    CHANNEL_ULASAN, "Ulasan Produk",
-                    NotificationManager.IMPORTANCE_DEFAULT));
+                    CHANNEL_ULASAN, "Ulasan Produk", NotificationManager.IMPORTANCE_DEFAULT));
         }
     }
 
-    /** Notifikasi pesan chat baru */
+    // ─── Notif Chat ───────────────────────────────────────────────────────────
     public static void tampilkanNotifChat(Context ctx, String namaPengirim, String isiPesan,
                                            String roomId, String lawanId, String lawanNama) {
         Intent intent = new Intent(ctx, RoomChatActivity.class);
-        intent.putExtra("ROOM_ID",    roomId);
-        intent.putExtra("LAWAN_ID",   lawanId);
+        intent.putExtra("ROOM_ID", roomId);
+        intent.putExtra("LAWAN_ID", lawanId);
         intent.putExtra("LAWAN_NAMA", lawanNama);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
 
@@ -57,51 +52,67 @@ public class NotificationHelper {
         kirimNotifikasi(ctx, CHANNEL_CHAT, NOTIF_CHAT,
                 "💬 Pesan dari " + namaPengirim,
                 isiPesan != null ? isiPesan : "", pi);
+
+        simpanKeFirebase("💬 Pesan dari " + namaPengirim,
+                isiPesan != null ? isiPesan : "", "chat", roomId);
     }
 
-    /** Notifikasi pesanan masuk (untuk penjual) */
+    // ─── Notif Pesanan Masuk (penjual) ────────────────────────────────────────
     public static void tampilkanNotifPesananMasuk(Context ctx, String namaPembeli, String namaProduk) {
         Intent intent = new Intent(ctx, PesananMasukActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-
         PendingIntent pi = PendingIntent.getActivity(ctx, NOTIF_PESANAN, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        kirimNotifikasi(ctx, CHANNEL_PESANAN, NOTIF_PESANAN,
-                "🛒 Pesanan Baru Masuk!",
-                namaPembeli + " memesan " + namaProduk, pi);
+        String isi = namaPembeli + " memesan " + namaProduk;
+        kirimNotifikasi(ctx, CHANNEL_PESANAN, NOTIF_PESANAN, "🛒 Pesanan Baru Masuk!", isi, pi);
+        simpanKeFirebase("🛒 Pesanan Baru Masuk!", isi, "pesanan", "");
     }
 
-    /** Notifikasi status pesanan berubah (untuk pembeli) */
+    // ─── Notif Status Pesanan (pembeli) ───────────────────────────────────────
     public static void tampilkanNotifStatusPesanan(Context ctx, String namaProduk, String status) {
         Intent intent = new Intent(ctx, RiwayatTransaksiActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-
         PendingIntent pi = PendingIntent.getActivity(ctx, NOTIF_PESANAN + 1, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        kirimNotifikasi(ctx, CHANNEL_PESANAN, NOTIF_PESANAN + 1,
-                "📦 Update Pesanan",
-                "Pesanan " + namaProduk + " → " + status, pi);
+        String isi = "Pesanan " + namaProduk + " → " + status;
+        kirimNotifikasi(ctx, CHANNEL_PESANAN, NOTIF_PESANAN + 1, "📦 Update Pesanan", isi, pi);
+        simpanKeFirebase("📦 Update Pesanan", isi, "pesanan", "");
     }
 
-    /** Notifikasi ulasan baru (untuk penjual) */
+    // ─── Notif Ulasan Baru (penjual) ──────────────────────────────────────────
     public static void tampilkanNotifUlasan(Context ctx, String namaPembeli, String namaProduk) {
         Intent intent = new Intent(ctx, KelolaProdukActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-
         PendingIntent pi = PendingIntent.getActivity(ctx, NOTIF_ULASAN, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        kirimNotifikasi(ctx, CHANNEL_ULASAN, NOTIF_ULASAN,
-                "⭐ Ulasan Baru",
-                namaPembeli + " memberi ulasan pada " + namaProduk, pi);
+        String isi = namaPembeli + " memberi ulasan pada " + namaProduk;
+        kirimNotifikasi(ctx, CHANNEL_ULASAN, NOTIF_ULASAN, "⭐ Ulasan Baru", isi, pi);
+        simpanKeFirebase("⭐ Ulasan Baru", isi, "ulasan", "");
     }
 
-    // ─── Internal helper ─────────────────────────────────────────────────────
+    // ─── Simpan ke Firebase (inbox in-app) ────────────────────────────────────
+    private static void simpanKeFirebase(String judul, String isi, String tipe, String dataId) {
+        try {
+            if (FirebaseAuth.getInstance().getCurrentUser() == null) return;
+            String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
+            DatabaseReference ref = FirebaseDatabase.getInstance(URL_DB)
+                    .getReference("Notifikasi").child(uid);
+            String id = ref.push().getKey();
+            if (id != null) {
+                Notifikasi notif = new Notifikasi(id, judul, isi,
+                        System.currentTimeMillis(), tipe, dataId);
+                ref.child(id).setValue(notif);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    // ─── Internal helper ──────────────────────────────────────────────────────
     private static void kirimNotifikasi(Context ctx, String channelId, int notifId,
                                          String judul, String isi, PendingIntent pi) {
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(ctx, channelId)
+        NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, channelId)
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .setContentTitle(judul)
                 .setContentText(isi)
@@ -109,11 +120,8 @@ public class NotificationHelper {
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setContentIntent(pi)
                 .setAutoCancel(true);
-
         try {
-            NotificationManagerCompat.from(ctx).notify(notifId, builder.build());
-        } catch (SecurityException ignored) {
-            // POST_NOTIFICATIONS belum diizinkan user (Android 13+)
-        }
+            NotificationManagerCompat.from(ctx).notify(notifId, b.build());
+        } catch (SecurityException ignored) {}
     }
 }
