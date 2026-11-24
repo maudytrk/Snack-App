@@ -345,7 +345,7 @@ public class DetailProdukActivity extends AppCompatActivity {
                             String namaFinal = snapshot.getValue(String.class);
                             if (namaFinal == null) namaFinal = "Pengguna";
                             String idU = ulasanRef.push().getKey();
-                            Ulasan ulasan = new Ulasan(idU, currentUid, nama, rating, komentar, System.currentTimeMillis());
+                            Ulasan ulasan = new Ulasan(idU, currentUid, namaFinal, rating, komentar, System.currentTimeMillis());
                             if (idU != null) {
                                 ulasanRef.child(idU).setValue(ulasan)
                                         .addOnSuccessListener(a -> {
