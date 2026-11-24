@@ -194,9 +194,9 @@ public class DetailProdukActivity extends AppCompatActivity {
         if (tvStok      != null) tvStok.setText("Stok: " + p.getStok());
 
         // Gambar
-        if (imgGambar != null && p.getGambar() != null && !p.getGambar().isEmpty()) {
+        if (imgGambar != null && p.getGambarBase64() != null && !p.getGambarBase64().isEmpty()) {
             try {
-                byte[] bytes = Base64.decode(p.getGambar(), Base64.DEFAULT);
+                byte[] bytes = Base64.decode(p.getGambarBase64(), Base64.DEFAULT);
                 Bitmap bm = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
                 if (bm != null) imgGambar.setImageBitmap(bm);
             } catch (Exception ignored) {}
