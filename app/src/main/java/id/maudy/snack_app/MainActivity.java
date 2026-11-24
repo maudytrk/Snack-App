@@ -1,9 +1,14 @@
 package id.maudy.snack_app;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.MenuItem;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
@@ -18,14 +23,18 @@ import com.google.firebase.database.ValueEventListener;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.navigation.NavigationBarView;
 
-import id.maudy.snack_app.R;
-
-
 public class MainActivity extends AppCompatActivity {
+
+    private static final int REQ_NOTIF = 200;
 
     private BottomNavigationView bottomNavigationView;
     private FirebaseAuth mAuth;
     private DatabaseReference mUserRef;
+
+    // Listener notifikasi chat
+    private DatabaseReference chatListenerRef;
+    private ValueEventListener chatNotifListener;
+    private String currentUid = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,17 +44,34 @@ public class MainActivity extends AppCompatActivity {
         bottomNavigationView = findViewById(R.id.bottom_navigation);
         mAuth = FirebaseAuth.getInstance();
 
-        String URL_DATABASE = "https://snack-app-d6ffc-default-rtdb.asia-southeast1.firebasedatabase.app/";
         if (mAuth.getCurrentUser() != null) {
-            mUserRef = FirebaseDatabase.getInstance(URL_DATABASE).getReference("Users").child(mAuth.getCurrentUser().getUid());
+            currentUid = mAuth.getCurrentUser().getUid();
+        }
+
+        // Minta izin notifikasi (Android 13+)
+        mintaIzinNotifikasi();
+
+        String URL_DATABASE = "https://snack-app-d6ffc-default-rtdb.asia-southeast1.firebasedatabase.app/";
+        if (!currentUid.isEmpty()) {
+            mUserRef = FirebaseDatabase.getInstance(URL_DATABASE)
+                    .getReference("Users").child(currentUid);
             checkUserRole();
         } else {
             setupBottomNavigation(false);
         }
 
-        // Menampilkan HomeFragment secara default saat aplikasi pertama kali dijalankan
         if (savedInstanceState == null) {
             loadFragment(new HomeFragment());
+        }
+    }
+
+    private void mintaIzinNotifikasi() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this,
+                        new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
+            }
         }
     }
 
@@ -57,7 +83,6 @@ public class MainActivity extends AppCompatActivity {
                 boolean isAdmin = user != null && "admin".equals(user.role);
                 setupBottomNavigation(isAdmin);
             }
-
             @Override
             public void onCancelled(@NonNull DatabaseError error) {}
         });
@@ -75,37 +100,25 @@ public class MainActivity extends AppCompatActivity {
                 Fragment selectedFragment = null;
                 int id = item.getItemId();
 
-                if (id == R.id.nav_home) {
-                    selectedFragment = new HomeFragment();
-                } else if (id == R.id.nav_explore) {
-                    selectedFragment = new ExploreFragment();
-                } else if (id == R.id.nav_acc_penjual) {
-                    selectedFragment = new AdminAccFragment();
-                } else if (id == R.id.nav_jual) {
-                    selectedFragment = new JualFragment();
-                } else if (id == R.id.nav_laporan) {
-                    selectedFragment = new AdminLaporanFragment();
-                } else if (id == R.id.nav_chat) {
-                    selectedFragment = new ChatFragment();
-                } else if (id == R.id.nav_profil) {
-                    selectedFragment = new ProfilFragment();
-                }
+                if (id == R.id.nav_home)        selectedFragment = new HomeFragment();
+                else if (id == R.id.nav_explore) selectedFragment = new ExploreFragment();
+                else if (id == R.id.nav_acc_penjual) selectedFragment = new AdminAccFragment();
+                else if (id == R.id.nav_jual)    selectedFragment = new JualFragment();
+                else if (id == R.id.nav_laporan) selectedFragment = new AdminLaporanFragment();
+                else if (id == R.id.nav_chat)    selectedFragment = new ChatFragment();
+                else if (id == R.id.nav_profil)  selectedFragment = new ProfilFragment();
 
                 return loadFragment(selectedFragment);
             }
         });
     }
 
-    /**
-     * Method helper untuk mengganti fragment di dalam FrameLayout
-     */
     private boolean loadFragment(Fragment fragment) {
         if (fragment != null) {
-            FragmentManager fragmentManager = getSupportFragmentManager();
-            FragmentTransaction fragmentTransaction = fragmentManager.beginTransaction();
-            // Mengganti konten container dengan fragment baru
-            fragmentTransaction.replace(R.id.fragment_container, fragment);
-            fragmentTransaction.commit();
+            FragmentManager fm = getSupportFragmentManager();
+            FragmentTransaction ft = fm.beginTransaction();
+            ft.replace(R.id.fragment_container, fragment);
+            ft.commit();
             return true;
         }
         return false;

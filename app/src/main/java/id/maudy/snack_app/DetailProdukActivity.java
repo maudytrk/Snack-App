@@ -342,13 +342,18 @@ public class DetailProdukActivity extends AppCompatActivity {
                     .addListenerForSingleValueEvent(new ValueEventListener() {
                         @Override
                         public void onDataChange(@NonNull DataSnapshot snapshot) {
-                            String nama = snapshot.getValue(String.class);
-                            if (nama == null) nama = "Pengguna";
+                            String namaFinal = snapshot.getValue(String.class);
+                            if (namaFinal == null) namaFinal = "Pengguna";
                             String idU = ulasanRef.push().getKey();
                             Ulasan ulasan = new Ulasan(idU, currentUid, nama, rating, komentar, System.currentTimeMillis());
                             if (idU != null) {
                                 ulasanRef.child(idU).setValue(ulasan)
                                         .addOnSuccessListener(a -> {
+                                            // Notifikasi ke penjual bahwa ada ulasan baru
+                                            NotificationHelper.tampilkanNotifUlasan(
+                                                    DetailProdukActivity.this,
+                                                    namaFinal,
+                                                    produkSakarang != null ? produkSakarang.getNama() : "produk");
                                             Toast.makeText(DetailProdukActivity.this, "Ulasan terkirim!", Toast.LENGTH_SHORT).show();
                                             dialog.dismiss();
                                         });

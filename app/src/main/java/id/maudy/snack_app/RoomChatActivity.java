@@ -107,6 +107,8 @@ public class RoomChatActivity extends AppCompatActivity {
 
     private void readMessages() {
         messagesListener = new ValueEventListener() {
+            private int pesanSebelumnya = -1;
+
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 if (isFinishing()) return;
@@ -114,19 +116,31 @@ public class RoomChatActivity extends AppCompatActivity {
                 messageList.clear();
                 for (DataSnapshot ds : snapshot.getChildren()) {
                     Message msg = ds.getValue(Message.class);
-                    if (msg != null) {
-                        messageList.add(msg);
-                    }
+                    if (msg != null) messageList.add(msg);
                 }
                 adapter.notifyDataSetChanged();
-                if (!messageList.isEmpty()) {
+                if (!messageList.isEmpty())
                     recyclerView.smoothScrollToPosition(messageList.size() - 1);
+
+                // Notifikasi jika ada pesan baru dari lawan
+                int jumlah = messageList.size();
+                if (pesanSebelumnya >= 0 && jumlah > pesanSebelumnya) {
+                    Message baru = messageList.get(jumlah - 1);
+                    if (baru != null && !currentUid.equals(baru.getSenderId())) {
+                        NotificationHelper.tampilkanNotifChat(
+                                RoomChatActivity.this,
+                                lawanNama != null ? lawanNama : "Seseorang",
+                                baru.getText(), roomId, lawanId,
+                                lawanNama != null ? lawanNama : "");
+                    }
                 }
+                pesanSebelumnya = jumlah;
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                Toast.makeText(RoomChatActivity.this, "Gagal memuat pesan: " + error.getMessage(), Toast.LENGTH_SHORT).show();
+                Toast.makeText(RoomChatActivity.this, "Gagal memuat pesan: " + error.getMessage(),
+                        Toast.LENGTH_SHORT).show();
             }
         };
 
