@@ -175,30 +175,43 @@ public class CheckoutActivity extends AppCompatActivity {
                 catatan,
                 tanggal
         );
+        transaksi.stokSudahDikurangi = true;
 
-        mDatabase.child("Transaksi").child(idTransaksi).setValue(transaksi)
-                .addOnCompleteListener(task -> {
-                    if (task.isSuccessful()) {
-                        // Notif ke penjual: ada pesanan baru
-                        NotificationHelper.tampilkanNotifPesananMasuk(
-                                CheckoutActivity.this,
-                                currentNama != null ? currentNama : "Pembeli",
-                                namaProduk,
-                                idPenjual);
-                        Toast.makeText(CheckoutActivity.this, "Pesanan dibuat! Silakan bayar.",
-                                Toast.LENGTH_SHORT).show();
-                        // Buka halaman upload bukti pembayaran
-                        Intent bayarIntent = new Intent(CheckoutActivity.this, PembayaranActivity.class);
-                        bayarIntent.putExtra("ID_TRANSAKSI", idTransaksi);
-                        bayarIntent.putExtra("ID_PENJUAL",   idPenjual);
-                        bayarIntent.putExtra("NAMA_PRODUK",  namaProduk);
-                        bayarIntent.putExtra("TOTAL_BAYAR",  totalBayar);
-                        startActivity(bayarIntent);
-                        finish();
-                    } else {
-                        btnBayar.setEnabled(true);
-                        btnBayar.setText(R.string.btn_bayar_sekarang);
-                    }
-                });
+        // Kurangi stok produk secara atomik saat pesanan dibuat agar katalog langsung ter-update
+        DatabaseReference produkRef = mDatabase.child("Produk").child(idProduk);
+        StokHelper.ubahStok(produkRef, -jumlah, (sukses, stokBaru) -> {
+            if (!sukses) {
+                btnBayar.setEnabled(true);
+                btnBayar.setText(R.string.btn_bayar_sekarang);
+                Toast.makeText(CheckoutActivity.this, "Gagal checkout: stok tidak mencukupi!", Toast.LENGTH_LONG).show();
+                return;
+            }
+
+            mDatabase.child("Transaksi").child(idTransaksi).setValue(transaksi)
+                    .addOnCompleteListener(task -> {
+                        if (task.isSuccessful()) {
+                            NotificationHelper.tampilkanNotifPesananMasuk(
+                                    CheckoutActivity.this,
+                                    currentNama != null ? currentNama : "Pembeli",
+                                    namaProduk,
+                                    idPenjual);
+                            Toast.makeText(CheckoutActivity.this, "Pesanan dibuat! Silakan bayar.",
+                                    Toast.LENGTH_SHORT).show();
+                            Intent bayarIntent = new Intent(CheckoutActivity.this, PembayaranActivity.class);
+                            bayarIntent.putExtra("ID_TRANSAKSI", idTransaksi);
+                            bayarIntent.putExtra("ID_PENJUAL",   idPenjual);
+                            bayarIntent.putExtra("NAMA_PRODUK",  namaProduk);
+                            bayarIntent.putExtra("TOTAL_BAYAR",  totalBayar);
+                            startActivity(bayarIntent);
+                            finish();
+                        } else {
+                            // Rollback stok jika simpan transaksi gagal
+                            StokHelper.ubahStok(produkRef, jumlah, null);
+                            btnBayar.setEnabled(true);
+                            btnBayar.setText(R.string.btn_bayar_sekarang);
+                            Toast.makeText(CheckoutActivity.this, "Gagal membuat transaksi", Toast.LENGTH_SHORT).show();
+                        }
+                    });
+        });
     }
 }

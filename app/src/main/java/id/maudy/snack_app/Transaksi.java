@@ -21,6 +21,7 @@ public class Transaksi {
     public String buktiBayar;        // Base64 foto bukti transfer
     public String noResi;            // Nomor resi pengiriman (isi penjual)
     public String metodePembayaran;  // "Transfer Bank", "QRIS", dll
+    public boolean stokSudahDikurangi; // Penanda apakah stok sudah dikurangi saat checkout
 
     // === Timestamps per step ===
     public long tsBuktDikirim;       // Waktu pembeli upload bukti

@@ -225,30 +225,99 @@
             android:id="@+id/llAksiPenjual"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:orientation="vertical"
             android:visibility="gone">
 
-            <Button
-                android:id="@+id/btnDetailHapus"
-                android:layout_width="0dp"
-                android:layout_height="50dp"
-                android:layout_weight="1"
-                android:text="HAPUS"
-                android:backgroundTint="#F44336"
-                android:textColor="#FFFFFF"
-                android:textStyle="bold"
-                android:layout_marginRight="4dp"/>
+            <!-- Bar Atur Stok Cepat (Pemilik Produk) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="8dp">
 
-            <Button
-                android:id="@+id/btnDetailSoldOut"
-                android:layout_width="0dp"
-                android:layout_height="50dp"
-                android:layout_weight="1"
-                android:text="SOLD OUT"
-                android:backgroundTint="#607D8B"
-                android:textColor="#FFFFFF"
-                android:textStyle="bold"
-                android:layout_marginLeft="4dp"/>
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Atur Stok Produk:"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="#333333"/>
+
+                <Button
+                    android:id="@+id/btnDetailKurangStok"
+                    android:layout_width="44dp"
+                    android:layout_height="40dp"
+                    android:text="-"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:padding="0dp"
+                    android:backgroundTint="#FFE0B2"
+                    android:textColor="#E65100"/>
+
+                <TextView
+                    android:id="@+id/tvDetailStokPenjual"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="#333333"
+                    android:paddingLeft="14dp"
+                    android:paddingRight="14dp"/>
+
+                <Button
+                    android:id="@+id/btnDetailTambahStok"
+                    android:layout_width="44dp"
+                    android:layout_height="40dp"
+                    android:text="+"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:padding="0dp"
+                    android:backgroundTint="#C8E6C9"
+                    android:textColor="#2E7D32"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnDetailEdit"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:text="EDIT"
+                    android:backgroundTint="#2196F3"
+                    android:textColor="#FFFFFF"
+                    android:textStyle="bold"
+                    android:layout_marginEnd="4dp"/>
+
+                <Button
+                    android:id="@+id/btnDetailSoldOut"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:text="SOLD OUT"
+                    android:backgroundTint="#607D8B"
+                    android:textColor="#FFFFFF"
+                    android:textStyle="bold"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="4dp"/>
+
+                <Button
+                    android:id="@+id/btnDetailHapus"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:text="HAPUS"
+                    android:backgroundTint="#F44336"
+                    android:textColor="#FFFFFF"
+                    android:textStyle="bold"
+                    android:layout_marginStart="4dp"/>
+            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout

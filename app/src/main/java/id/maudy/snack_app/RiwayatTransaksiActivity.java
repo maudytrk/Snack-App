@@ -16,11 +16,18 @@ import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+
+import android.view.View;
+import android.widget.TextView;
 
 public class RiwayatTransaksiActivity extends AppCompatActivity {
 
     private RecyclerView recyclerView;
+    private TextView tvKosong;
     private TransaksiAdapter adapter;
     private List<Transaksi> transaksiList;
     private DatabaseReference mDatabase;
@@ -38,6 +45,7 @@ public class RiwayatTransaksiActivity extends AppCompatActivity {
         }
         String currentUid = mAuth.getCurrentUser().getUid();
 
+        tvKosong = findViewById(R.id.tvKosongRiwayat);
         recyclerView = findViewById(R.id.rvRiwayatTransaksi);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         transaksiList = new ArrayList<>();
@@ -57,12 +65,19 @@ public class RiwayatTransaksiActivity extends AppCompatActivity {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 transaksiList.clear();
+                Set<String> seenIds = new HashSet<>();
                 for (DataSnapshot data : snapshot.getChildren()) {
                     Transaksi t = data.getValue(Transaksi.class);
                     if (t != null) {
-                        transaksiList.add(t);
+                        String key = (t.idTransaksi != null && !t.idTransaksi.isEmpty())
+                                ? t.idTransaksi : data.getKey();
+                        if (key == null || seenIds.add(key)) {
+                            transaksiList.add(t);
+                        }
                     }
                 }
+                Collections.sort(transaksiList, (a, b) -> Long.compare(b.timestamp, a.timestamp));
+                tvKosong.setVisibility(transaksiList.isEmpty() ? View.VISIBLE : View.GONE);
                 adapter.notifyDataSetChanged();
             }
 

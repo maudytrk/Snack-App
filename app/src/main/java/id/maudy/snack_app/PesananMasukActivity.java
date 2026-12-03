@@ -104,7 +104,7 @@ public class PesananMasukActivity extends AppCompatActivity {
 
             @Override
             public void onTolakClick(Transaksi transaksi) {
-                updateStatus(transaksi.idTransaksi, Transaksi.STATUS_DIBATALKAN);
+                tolakPesanan(transaksi);
             }
 
             @Override
@@ -427,7 +427,13 @@ public class PesananMasukActivity extends AppCompatActivity {
     }
 
     private void prosesAccPesanan(Transaksi transaksi) {
-        // 1. Kurangi stok produk menggunakan Transaction agar aman dari race condition
+        // Jika stok sudah dikurangi saat checkout, langsung set selesai tanpa mengurangi dua kali
+        if (transaksi.stokSudahDikurangi) {
+            updateStatus(transaksi.idTransaksi, Transaksi.STATUS_SELESAI);
+            return;
+        }
+
+        // Fallback untuk transaksi lama: kurangi stok produk menggunakan Transaction
         DatabaseReference produkStokRef = mDatabase.child("Produk").child(transaksi.idProduk).child("stok");
 
         produkStokRef.runTransaction(new Transaction.Handler() {
@@ -465,6 +471,14 @@ public class PesananMasukActivity extends AppCompatActivity {
                 }
             }
         });
+    }
+
+    private void tolakPesanan(Transaksi transaksi) {
+        updateStatus(transaksi.idTransaksi, Transaksi.STATUS_DIBATALKAN);
+        if (transaksi.stokSudahDikurangi && transaksi.idProduk != null && transaksi.jumlah > 0) {
+            StokHelper.ubahStok(mDatabase.child("Produk").child(transaksi.idProduk),
+                    transaksi.jumlah, null);
+        }
     }
 
     private void updateStatus(String idTransaksi, String statusBaru) {

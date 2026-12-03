@@ -37,9 +37,9 @@ import java.util.Map;
 public class DetailProdukActivity extends AppCompatActivity {
 
     private ImageView imgGambar;
-    private TextView tvHarga, tvNama, tvKategori, tvDeskripsi, tvBadgeSoldOut, tvProdukHabisText, tvStok;
+    private TextView tvHarga, tvNama, tvKategori, tvDeskripsi, tvBadgeSoldOut, tvProdukHabisText, tvStok, tvStokPenjual;
     private LinearLayout llPenjualLayout, llPembeliLayout;
-    private Button btnHapus, btnSoldOut, btnChatPenjual, btnBeli, btnAdminHapus;
+    private Button btnHapus, btnSoldOut, btnEdit, btnTambahStok, btnKurangStok, btnChatPenjual, btnBeli, btnAdminHapus;
 
     private DatabaseReference databaseRoot, produkRef, mChatRoomsRef;
     private FirebaseAuth mAuth;
@@ -80,10 +80,14 @@ public class DetailProdukActivity extends AppCompatActivity {
         tvBadgeSoldOut   = findViewById(R.id.tvDetailBadgeSoldOut);
         tvProdukHabisText = findViewById(R.id.tvDetailProdukHabis);
         tvStok           = findViewById(R.id.tvDetailStok);
+        tvStokPenjual    = findViewById(R.id.tvDetailStokPenjual);
         llPenjualLayout  = findViewById(R.id.llAksiPenjual);
         llPembeliLayout  = findViewById(R.id.llAksiPembeli);
         btnHapus         = findViewById(R.id.btnDetailHapus);
         btnSoldOut       = findViewById(R.id.btnDetailSoldOut);
+        btnEdit          = findViewById(R.id.btnDetailEdit);
+        btnTambahStok    = findViewById(R.id.btnDetailTambahStok);
+        btnKurangStok    = findViewById(R.id.btnDetailKurangStok);
         btnChatPenjual   = findViewById(R.id.btnDetailChatPenjual);
         btnBeli          = findViewById(R.id.btnDetailBeli);
         btnAdminHapus    = findViewById(R.id.btnAdminHapus);
@@ -109,9 +113,18 @@ public class DetailProdukActivity extends AppCompatActivity {
         }
 
         // === Setup tombol aksi (null-safe) ===
-        if (btnSoldOut    != null) btnSoldOut.setOnClickListener(v -> setProdukSoldOut());
-        if (btnHapus      != null) btnHapus.setOnClickListener(v -> konfirmasiHapusProduk());
-        if (btnChatPenjual != null) btnChatPenjual.setOnClickListener(v -> bukaRoomChatWhatsAppStyle());
+        if (btnSoldOut      != null) btnSoldOut.setOnClickListener(v -> setProdukSoldOut());
+        if (btnHapus        != null) btnHapus.setOnClickListener(v -> konfirmasiHapusProduk());
+        if (btnEdit         != null) btnEdit.setOnClickListener(v -> {
+            Intent i = new Intent(DetailProdukActivity.this, EditProdukActivity.class);
+            i.putExtra("ID_PRODUK", idProduk);
+            startActivity(i);
+        });
+        if (btnTambahStok   != null) btnTambahStok.setOnClickListener(v ->
+                StokHelper.ubahStokDenganPesan(this, produkRef, 1));
+        if (btnKurangStok   != null) btnKurangStok.setOnClickListener(v ->
+                StokHelper.ubahStokDenganPesan(this, produkRef, -1));
+        if (btnChatPenjual  != null) btnChatPenjual.setOnClickListener(v -> bukaRoomChatWhatsAppStyle());
         if (btnAdminHapus != null) btnAdminHapus.setOnClickListener(v -> showDialogHapusAdmin());
 
         if (btnBeli != null) {
@@ -190,8 +203,9 @@ public class DetailProdukActivity extends AppCompatActivity {
         if (tvNama      != null) tvNama.setText(p.getNama());
         if (tvKategori  != null) tvKategori.setText(p.getKategori());
         if (tvDeskripsi != null) tvDeskripsi.setText(p.getDeskripsi());
-        if (tvHarga     != null) tvHarga.setText("Rp " + p.getHarga());
-        if (tvStok      != null) tvStok.setText("Stok: " + p.getStok());
+        if (tvHarga       != null) tvHarga.setText("Rp " + p.getHarga());
+        if (tvStok        != null) tvStok.setText("Stok: " + p.getStok());
+        if (tvStokPenjual != null) tvStokPenjual.setText(String.valueOf(p.getStok()));
 
         // Gambar
         if (imgGambar != null && p.getGambarBase64() != null && !p.getGambarBase64().isEmpty()) {
@@ -368,7 +382,10 @@ public class DetailProdukActivity extends AppCompatActivity {
     // ─── Aksi Penjual ────────────────────────────────────────────────────────
     private void setProdukSoldOut() {
         if (produkRef == null) return;
-        produkRef.child("stok").setValue(0).addOnSuccessListener(a ->
+        Map<String, Object> upd = new HashMap<>();
+        upd.put("stok", 0);
+        upd.put("status", "Sold Out");
+        produkRef.updateChildren(upd).addOnSuccessListener(a ->
                 Toast.makeText(this, "Produk ditandai habis", Toast.LENGTH_SHORT).show());
     }
 

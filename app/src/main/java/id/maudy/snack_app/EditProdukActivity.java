@@ -151,7 +151,11 @@ public class EditProdukActivity extends AppCompatActivity {
         }
 
         int stok = Integer.parseInt(stokInput);
-        if (stok <= 0) status = "Sold Out"; // Auto status if stok is 0
+        if (stok <= 0) {
+            status = "Sold Out";
+        } else if ("Sold Out".equalsIgnoreCase(status)) {
+            status = "Tersedia";
+        }
 
         long hargaAsliLong = Long.parseLong(hargaInput);
         long hargaDisplayLong = (long) (hargaAsliLong * 1.1);

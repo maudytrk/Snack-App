@@ -63,15 +63,31 @@
                 android:textColor="#777777"
                 android:layout_marginTop="2dp"/>
 
-            <TextView
-                android:id="@+id/tvHargaProduk"
+            <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Rp 0"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:textColor="#FF9800"
-                android:layout_marginTop="8dp"/>
+                android:layout_marginTop="8dp">
+
+                <TextView
+                    android:id="@+id/tvHargaProduk"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:text="Rp 0"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="#FF9800"/>
+
+                <TextView
+                    android:id="@+id/tvStokProduk"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:text="Stok: 0"
+                    android:textSize="11sp"
+                    android:textColor="#666666"/>
+            </RelativeLayout>
         </LinearLayout>
     </LinearLayout>
 </androidx.cardview.widget.CardView>

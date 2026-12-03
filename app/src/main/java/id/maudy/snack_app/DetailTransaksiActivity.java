@@ -156,13 +156,13 @@ public class DetailTransaksiActivity extends AppCompatActivity {
 
         for (int i = 0; i < judulStep.length; i++) {
             int stepNum = i + 1;
-            boolean done = stepNum < currentStep || (stepNum == currentStep && currentStep == 7) || tsStep[i] > 0;
-            boolean active = (stepNum == currentStep && currentStep < 7);
+            boolean done = stepNum <= currentStep;
+            boolean active = (stepNum == currentStep + 1);
 
             String ikon = done ? "✅" : (active ? "🟠" : "⚪");
             String waktu = tsStep[i] > 0
                     ? fmt(tsStep[i])
-                    : (active ? "Sedang berlangsung" : "Menunggu");
+                    : (done ? "Selesai" : (active ? "Sedang berlangsung" : "Menunggu"));
             int warna = done ? 0xFF2E7D32 : (active ? 0xFFE65100 : 0xFF9E9E9E);
 
             tambahBarisProgres(ikon, judulStep[i], waktu, done || active, active, warna);

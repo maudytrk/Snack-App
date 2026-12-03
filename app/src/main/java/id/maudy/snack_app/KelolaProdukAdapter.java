@@ -23,6 +23,8 @@ public class KelolaProdukAdapter extends RecyclerView.Adapter<KelolaProdukAdapte
     public interface OnProdukClickListener {
         void onEditClick(Produk produk);
         void onHapusClick(Produk produk);
+        void onTambahStokClick(Produk produk);
+        void onKurangStokClick(Produk produk);
     }
 
     public KelolaProdukAdapter(List<Produk> produkList, OnProdukClickListener listener) {
@@ -43,6 +45,7 @@ public class KelolaProdukAdapter extends RecyclerView.Adapter<KelolaProdukAdapte
         holder.tvNama.setText(produk.getNama());
         holder.tvHarga.setText(holder.itemView.getContext().getString(R.string.label_harga_rp, produk.getHarga()));
         holder.tvStatus.setText(holder.itemView.getContext().getString(R.string.label_status_produk, produk.getStatus()));
+        holder.tvStok.setText("Stok: " + produk.getStok());
 
         String base64Image = produk.getGambarBase64();
         if (base64Image != null && !base64Image.isEmpty()) {
@@ -57,6 +60,8 @@ public class KelolaProdukAdapter extends RecyclerView.Adapter<KelolaProdukAdapte
 
         holder.btnEdit.setOnClickListener(v -> listener.onEditClick(produk));
         holder.btnHapus.setOnClickListener(v -> listener.onHapusClick(produk));
+        holder.btnTambahStok.setOnClickListener(v -> listener.onTambahStokClick(produk));
+        holder.btnKurangStok.setOnClickListener(v -> listener.onKurangStokClick(produk));
     }
 
     @Override
@@ -66,17 +71,20 @@ public class KelolaProdukAdapter extends RecyclerView.Adapter<KelolaProdukAdapte
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
         ImageView imgProduk;
-        TextView tvNama, tvHarga, tvStatus;
-        Button btnEdit, btnHapus;
+        TextView tvNama, tvHarga, tvStatus, tvStok;
+        Button btnEdit, btnHapus, btnTambahStok, btnKurangStok;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
-            imgProduk = itemView.findViewById(R.id.imgKelolaProduk);
-            tvNama = itemView.findViewById(R.id.tvKelolaNama);
-            tvHarga = itemView.findViewById(R.id.tvKelolaHarga);
-            tvStatus = itemView.findViewById(R.id.tvKelolaStatus);
-            btnEdit = itemView.findViewById(R.id.btnKelolaEdit);
-            btnHapus = itemView.findViewById(R.id.btnKelolaHapus);
+            imgProduk     = itemView.findViewById(R.id.imgKelolaProduk);
+            tvNama        = itemView.findViewById(R.id.tvKelolaNama);
+            tvHarga       = itemView.findViewById(R.id.tvKelolaHarga);
+            tvStatus      = itemView.findViewById(R.id.tvKelolaStatus);
+            tvStok        = itemView.findViewById(R.id.tvKelolaStok);
+            btnEdit       = itemView.findViewById(R.id.btnKelolaEdit);
+            btnHapus      = itemView.findViewById(R.id.btnKelolaHapus);
+            btnTambahStok = itemView.findViewById(R.id.btnKelolaTambahStok);
+            btnKurangStok = itemView.findViewById(R.id.btnKelolaKurangStok);
         }
     }
 }

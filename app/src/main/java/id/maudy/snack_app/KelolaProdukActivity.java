@@ -56,6 +56,22 @@ public class KelolaProdukActivity extends AppCompatActivity {
             public void onHapusClick(Produk produk) {
                 konfirmasiHapus(produk);
             }
+
+            @Override
+            public void onTambahStokClick(Produk produk) {
+                if (produk.getIdProduk() != null) {
+                    StokHelper.ubahStokDenganPesan(KelolaProdukActivity.this,
+                            mDatabase.child(produk.getIdProduk()), 1);
+                }
+            }
+
+            @Override
+            public void onKurangStokClick(Produk produk) {
+                if (produk.getIdProduk() != null) {
+                    StokHelper.ubahStokDenganPesan(KelolaProdukActivity.this,
+                            mDatabase.child(produk.getIdProduk()), -1);
+                }
+            }
         });
 
         recyclerView.setAdapter(adapter);

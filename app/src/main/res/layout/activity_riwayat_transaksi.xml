@@ -3,21 +3,27 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp"
-    android:background="#F9F9F9">
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    android:background="#F5F6F8">
 
     <TextView
-        android:layout_width="wrap_content"
+        android:id="@+id/tvKosongRiwayat"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Riwayat Pesanan Saya"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:textColor="#333333"
-        android:layout_marginBottom="16dp"/>
+        android:text="Belum ada riwayat pesanan"
+        android:textSize="14sp"
+        android:textColor="#888888"
+        android:gravity="center"
+        android:paddingTop="40dp"
+        android:paddingBottom="40dp"
+        android:visibility="gone"/>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvRiwayatTransaksi"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingBottom="12dp" />
 
 </LinearLayout>

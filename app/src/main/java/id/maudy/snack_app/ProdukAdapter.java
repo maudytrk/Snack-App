@@ -48,8 +48,16 @@ public class ProdukAdapter extends RecyclerView.Adapter<ProdukAdapter.ProdukView
         holder.tvKategori.setText(produk.getKategori());
         holder.tvHarga.setText("Rp " + produk.getHarga());
 
+        int stok = produk.getStok();
+        boolean habis = stok <= 0 || "Sold Out".equalsIgnoreCase(produk.getStatus());
+
+        if (holder.tvStok != null) {
+            holder.tvStok.setText(habis ? "Habis" : "Stok: " + stok);
+            holder.tvStok.setTextColor(habis ? 0xFFF44336 : 0xFF2E7D32);
+        }
+
         // Cek status sold out
-        if ("Sold Out".equalsIgnoreCase(produk.getStatus())) {
+        if (habis) {
             holder.tvSoldOut.setVisibility(View.VISIBLE);
         } else {
             holder.tvSoldOut.setVisibility(View.GONE);
@@ -81,7 +89,7 @@ public class ProdukAdapter extends RecyclerView.Adapter<ProdukAdapter.ProdukView
 
     public static class ProdukViewHolder extends RecyclerView.ViewHolder {
         ImageView imgProduk;
-        TextView tvNama, tvKategori, tvHarga, tvSoldOut;
+        TextView tvNama, tvKategori, tvHarga, tvStok, tvSoldOut;
 
         public ProdukViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -89,6 +97,7 @@ public class ProdukAdapter extends RecyclerView.Adapter<ProdukAdapter.ProdukView
             tvNama = itemView.findViewById(R.id.tvNamaProduk);
             tvKategori = itemView.findViewById(R.id.tvKategoriProduk);
             tvHarga = itemView.findViewById(R.id.tvHargaProduk);
+            tvStok = itemView.findViewById(R.id.tvStokProduk);
             tvSoldOut = itemView.findViewById(R.id.tvStatusSoldOut);
         }
     }
