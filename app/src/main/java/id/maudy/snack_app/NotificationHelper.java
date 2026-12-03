@@ -58,8 +58,13 @@ public class NotificationHelper {
                 isiPesan != null ? isiPesan : "", "chat", roomId);
     }
 
-    // ─── Notif Status Pesanan (pembeli) ───────────────────────────────────────
+    // ─── Notif Status Pesanan (pembeli / targetUid tertentu) ──────────────────
     public static void tampilkanNotifStatusPesanan(Context ctx, String namaProduk, String status) {
+        tampilkanNotifStatusPesanan(ctx, namaProduk, status, null);
+    }
+
+    public static void tampilkanNotifStatusPesanan(Context ctx, String namaProduk,
+                                                   String status, String targetUid) {
         Intent intent = new Intent(ctx, RiwayatTransaksiActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(ctx, NOTIF_PESANAN + 1, intent,
@@ -67,8 +72,7 @@ public class NotificationHelper {
 
         String isi = "Pesanan " + namaProduk + " → " + status;
         kirimNotifikasi(ctx, CHANNEL_PESANAN, NOTIF_PESANAN + 1, "📦 Update Pesanan", isi, pi);
-        // Simpan ke inbox pembeli (current user)
-        simpanKeFirebase(null, "📦 Update Pesanan", isi, "pesanan", "");
+        simpanKeFirebase(targetUid, "📦 Update Pesanan", isi, "pesanan", "");
     }
 
     // ─── Notif Ulasan Baru (penjual) ──────────────────────────────────────────

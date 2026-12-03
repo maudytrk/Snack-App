@@ -25,7 +25,8 @@ public class Transaksi {
     // === Timestamps per step ===
     public long tsBuktDikirim;       // Waktu pembeli upload bukti
     public long tsPembayaranOK;      // Waktu admin konfirmasi bayar
-    public long tsDikirim;           // Waktu penjual input resi
+    public long tsDibuat;            // Waktu penjual klik pesanan dibuat
+    public long tsDikirim;           // Waktu penjual klik pesanan dikirim
     public long tsDiterima;          // Waktu pembeli konfirmasi terima
     public long tsSelesai;           // Waktu admin cairkan dana
 
@@ -33,6 +34,7 @@ public class Transaksi {
     public static final String STATUS_MENUNGGU_BAYAR    = "menunggu_pembayaran";
     public static final String STATUS_BUKTI_DIKIRIM     = "bukti_dikirim";
     public static final String STATUS_BAYAR_OK          = "pembayaran_dikonfirmasi";
+    public static final String STATUS_DIBUAT            = "sedang_dibuat";
     public static final String STATUS_DIKIRIM           = "sedang_dikirim";
     public static final String STATUS_DITERIMA          = "barang_diterima";
     public static final String STATUS_SELESAI           = "selesai";
@@ -83,6 +85,37 @@ public class Transaksi {
         return status != null && STATUS_SELESAI.equalsIgnoreCase(status.trim());
     }
 
+    /** Tahap progres pesanan (1..7, atau 0 jika dibatalkan) */
+    public static int progresStep(String status) {
+        if (status == null || isDibatalkan(status)) return 0;
+        String norm = status.trim().toLowerCase().replace(" ", "_");
+        switch (norm) {
+            case STATUS_MENUNGGU_BAYAR: return 1;
+            case STATUS_BUKTI_DIKIRIM:  return 2;
+            case STATUS_BAYAR_OK:       return 3;
+            case STATUS_DIBUAT:         return 4;
+            case STATUS_DIKIRIM:        return 5;
+            case STATUS_DITERIMA:       return 6;
+            case STATUS_SELESAI:        return 7;
+            default:                    return 1;
+        }
+    }
+
+    /** Keterangan singkat progres untuk pembeli */
+    public static String keteranganProgres(String status) {
+        if (isDibatalkan(status)) return "Pesanan dibatalkan";
+        switch (progresStep(status)) {
+            case 1:  return "Tahap 1/7 • Silakan upload bukti pembayaran";
+            case 2:  return "Tahap 2/7 • Menunggu konfirmasi pembayaran admin";
+            case 3:  return "Tahap 3/7 • Pembayaran dikonfirmasi, menunggu penjual";
+            case 4:  return "Tahap 4/7 • Pesanan sedang dibuat oleh penjual";
+            case 5:  return "Tahap 5/7 • Pesanan sedang dikirim ke Anda";
+            case 6:  return "Tahap 6/7 • Barang sudah diterima";
+            case 7:  return "Tahap 7/7 • Transaksi selesai";
+            default: return "Memproses pesanan";
+        }
+    }
+
     /** Label status yang ditampilkan ke user */
     public static String labelStatus(String status) {
         if (status == null) return "–";
@@ -91,6 +124,7 @@ public class Transaksi {
             case STATUS_MENUNGGU_BAYAR: return "⏳ Menunggu Pembayaran";
             case STATUS_BUKTI_DIKIRIM:  return "📤 Bukti Dikirim";
             case STATUS_BAYAR_OK:       return "✅ Pembayaran Dikonfirmasi";
+            case STATUS_DIBUAT:         return "🍳 Pesanan Dibuat";
             case STATUS_DIKIRIM:        return "🚚 Sedang Dikirim";
             case STATUS_DITERIMA:       return "📦 Barang Diterima";
             case STATUS_SELESAI:        return "🎉 Selesai";
