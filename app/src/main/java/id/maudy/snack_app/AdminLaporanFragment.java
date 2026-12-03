@@ -1,5 +1,6 @@
 package id.maudy.snack_app;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -42,7 +43,11 @@ public class AdminLaporanFragment extends Fragment {
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         
         transaksiList = new ArrayList<>();
-        adapter = new TransaksiAdapter(transaksiList);
+        adapter = new TransaksiAdapter(transaksiList, transaksi -> {
+            Intent i = new Intent(getContext(), DetailTransaksiActivity.class);
+            i.putExtra("ID_TRANSAKSI", transaksi.idTransaksi);
+            startActivity(i);
+        });
         adapter.setAdminView(true); // Enable admin fee view
         recyclerView.setAdapter(adapter);
 
@@ -66,7 +71,9 @@ public class AdminLaporanFragment extends Fragment {
                     Transaksi t = data.getValue(Transaksi.class);
                     if (t != null) {
                         transaksiList.add(t);
-                        totalAdminFee += t.biayaAdmin;
+                        if (Transaksi.isSelesai(t.status)) {
+                            totalAdminFee += t.biayaAdmin;
+                        }
                     }
                 }
                 tvTotalKeuntungan.setText("Rp " + totalAdminFee);

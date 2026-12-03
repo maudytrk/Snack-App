@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -9,18 +10,17 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Pesanan Masuk"
+        android:text="Laporan &amp; Pesanan Masuk"
         android:textSize="22sp"
         android:textStyle="bold"
         android:textColor="#333333"
-        android:layout_marginBottom="8dp"/>
+        android:layout_marginBottom="12dp"/>
 
     <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        xmlns:app="http://schemas.android.com/apk/res-auto"
-        app:cardCornerRadius="8dp"
+        android:layout_marginBottom="12dp"
+        app:cardCornerRadius="10dp"
         app:cardElevation="4dp"
         app:cardBackgroundColor="#4CAF50">
 
@@ -28,7 +28,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp"
+            android:padding="18dp"
             android:gravity="center">
 
             <TextView
@@ -47,12 +47,142 @@
                 android:textSize="28sp"
                 android:textStyle="bold"
                 android:layout_marginTop="4dp"/>
+
+            <TextView
+                android:id="@+id/tvRingkasanLaporanPenjual"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0 pesanan selesai • Semua Waktu"
+                android:textColor="#E8F5E9"
+                android:textSize="12sp"
+                android:layout_marginTop="4dp"/>
         </LinearLayout>
     </androidx.cardview.widget.CardView>
+
+    <!-- Tombol Filter Periode (Semua / Hari / Bulan / Tahun) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginBottom="8dp">
+
+        <Button
+            android:id="@+id/btnFilterSemua"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_weight="1"
+            android:text="Semua"
+            android:textSize="12sp"
+            android:textAllCaps="false"
+            android:paddingLeft="4dp"
+            android:paddingRight="4dp"
+            android:layout_marginEnd="4dp"/>
+
+        <Button
+            android:id="@+id/btnFilterHari"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_weight="1"
+            android:text="Hari"
+            android:textSize="12sp"
+            android:textAllCaps="false"
+            android:paddingLeft="4dp"
+            android:paddingRight="4dp"
+            android:layout_marginEnd="4dp"/>
+
+        <Button
+            android:id="@+id/btnFilterBulan"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_weight="1"
+            android:text="Bulan"
+            android:textSize="12sp"
+            android:textAllCaps="false"
+            android:paddingLeft="4dp"
+            android:paddingRight="4dp"
+            android:layout_marginEnd="4dp"/>
+
+        <Button
+            android:id="@+id/btnFilterTahun"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_weight="1"
+            android:text="Tahun"
+            android:textSize="12sp"
+            android:textAllCaps="false"
+            android:paddingLeft="4dp"
+            android:paddingRight="4dp"/>
+    </LinearLayout>
+
+    <!-- Bar Navigasi Kalender (tampil saat filter Hari / Bulan / Tahun) -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/cardKalenderFilter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="10dp"
+        android:visibility="gone"
+        app:cardCornerRadius="8dp"
+        app:cardElevation="2dp"
+        app:cardBackgroundColor="#FFFFFF">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:padding="6dp">
+
+            <Button
+                android:id="@+id/btnPeriodePrev"
+                android:layout_width="44dp"
+                android:layout_height="38dp"
+                android:text="&lt;"
+                android:textStyle="bold"
+                android:textColor="#333333"
+                android:backgroundTint="#F1F1F1"/>
+
+            <TextView
+                android:id="@+id/tvPeriodeDipilih"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="📅 Pilih Tanggal"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="#2E7D32"
+                android:gravity="center"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:clickable="true"
+                android:focusable="true"/>
+
+            <Button
+                android:id="@+id/btnPeriodeNext"
+                android:layout_width="44dp"
+                android:layout_height="38dp"
+                android:text="&gt;"
+                android:textStyle="bold"
+                android:textColor="#333333"
+                android:backgroundTint="#F1F1F1"/>
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+    <TextView
+        android:id="@+id/tvKosongPesananPenjual"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Belum ada transaksi pada periode ini"
+        android:textSize="14sp"
+        android:textColor="#777777"
+        android:gravity="center"
+        android:paddingTop="32dp"
+        android:paddingBottom="32dp"
+        android:visibility="gone"/>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvPesananMasuk"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 
 </LinearLayout>

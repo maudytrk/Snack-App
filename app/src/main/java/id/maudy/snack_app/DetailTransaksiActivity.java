@@ -139,7 +139,7 @@ public class DetailTransaksiActivity extends AppCompatActivity {
 
         if ("pembeli".equals(currentRole) || currentUid.equals(transaksi.idPembeli)) {
             // ── PEMBELI ──────────────────────────────────────
-            if (Transaksi.STATUS_MENUNGGU_BAYAR.equals(s)) {
+            if (Transaksi.isMenungguBayar(s)) {
                 tampilBtn(btnAksi, "💳 Upload Bukti Pembayaran", v -> bukaHalamanBayar());
             } else if (Transaksi.STATUS_DIKIRIM.equals(s)) {
                 tampilBtn(btnAksi, "✅ Barang Sudah Diterima", v -> konfirmasiTerima());

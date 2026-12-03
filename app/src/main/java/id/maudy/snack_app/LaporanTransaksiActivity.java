@@ -1,5 +1,6 @@
 package id.maudy.snack_app;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -35,7 +36,12 @@ public class LaporanTransaksiActivity extends AppCompatActivity {
         recyclerView = findViewById(R.id.rvLaporanTransaksi);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         transaksiList = new ArrayList<>();
-        adapter = new TransaksiAdapter(transaksiList);
+        adapter = new TransaksiAdapter(transaksiList, transaksi -> {
+            Intent i = new Intent(LaporanTransaksiActivity.this, DetailTransaksiActivity.class);
+            i.putExtra("ID_TRANSAKSI", transaksi.idTransaksi);
+            startActivity(i);
+        });
+        adapter.setAdminView(true);
         recyclerView.setAdapter(adapter);
 
         String URL_DATABASE = "https://snack-app-d6ffc-default-rtdb.asia-southeast1.firebasedatabase.app/";
@@ -54,7 +60,9 @@ public class LaporanTransaksiActivity extends AppCompatActivity {
                     Transaksi t = data.getValue(Transaksi.class);
                     if (t != null) {
                         transaksiList.add(t);
-                        totalAdminFee += t.biayaAdmin;
+                        if (Transaksi.isSelesai(t.status)) {
+                            totalAdminFee += t.biayaAdmin;
+                        }
                     }
                 }
                 tvTotalKeuntungan.setText("Rp " + totalAdminFee);

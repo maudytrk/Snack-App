@@ -13,21 +13,20 @@
         android:padding="24dp">
 
         <androidx.cardview.widget.CardView
-            android:layout_width="100dp"
-            android:layout_height="100dp"
-            app:cardCornerRadius="50dp"
-            app:cardElevation="2dp"
-            android:layout_marginTop="40dp"
+            android:layout_width="112dp"
+            android:layout_height="112dp"
+            app:cardCornerRadius="56dp"
+            app:cardElevation="3dp"
+            app:cardBackgroundColor="#FFFFFF"
+            android:layout_marginTop="32dp"
             android:layout_marginBottom="16dp">
 
             <ImageView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:scaleType="centerInside"
-                android:src="@android:drawable/ic_menu_gallery"
-                android:background="#FF9800"
-                app:tint="#FFFFFF"
-                android:padding="20dp"/>
+                android:scaleType="centerCrop"
+                android:src="@drawable/logo_snackapp"
+                android:padding="8dp" />
         </androidx.cardview.widget.CardView>
 
         <TextView
@@ -41,11 +40,11 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Versi 1.0.0 (Produksi)"
+            android:text="Versi 1.0"
             android:textSize="14sp"
             android:textColor="#777777"
             android:layout_marginTop="4dp"
-            android:layout_marginBottom="32dp"/>
+            android:layout_marginBottom="28dp"/>
 
         <View
             android:layout_width="match_parent"
@@ -65,11 +64,29 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Aplikasi Snack App merupakan sebuah platform digital katalog marketplace yang dirancang khusus untuk memenuhi kebutuhan tugas projek akhir mata kuliah Mobile Programming dalam memfasilitasi transaksi jual-beli makanan ringan dan camilan secara realtime terintegrasi Firebase."
-            android:textSize="14sp"
+            android:layout_marginBottom="20dp"
+            android:lineSpacingMultiplier="1.35"
+            android:text="Snack App adalah platform marketplace jual-beli makanan ringan dan camilan yang menghubungkan pembeli, penjual terverifikasi, dan admin secara real-time dengan integrasi Firebase."
             android:textColor="#333333"
-            android:lineSpacingMultiplier="1.3"
-            android:layout_marginBottom="40dp"/>
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Fitur Utama"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textColor="#333333"
+            android:layout_marginBottom="8dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="• Katalog &amp; Pencarian Produk: Jelajahi camilan berdasarkan nama, kategori, dan rentang harga.\n• Pembayaran Escrow (Rekber): Upload bukti transfer, verifikasi admin, input nomor resi, konfirmasi terima barang, dan pencairan dana.\n• Chat Real-Time: Komunikasi langsung antara pembeli, penjual, dan admin.\n• Ulasan &amp; Notifikasi: Berikan rating produk serta terima notifikasi sesuai peran akun.\n• Kelola Toko &amp; Admin Panel: Pengajuan dan verifikasi penjual, kelola produk, pesanan masuk, serta laporan transaksi."
+            android:textSize="13sp"
+            android:textColor="#555555"
+            android:lineSpacingMultiplier="1.4"
+            android:layout_marginBottom="32dp"/>
 
         <View
             android:layout_width="40dp"

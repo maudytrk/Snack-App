@@ -62,10 +62,32 @@ public class Transaksi {
         this.tanggal     = tanggal;
     }
 
+    /** Cek apakah transaksi dibatalkan/ditolak (format lama maupun baru) */
+    public static boolean isDibatalkan(String status) {
+        if (status == null) return false;
+        String norm = status.trim().toLowerCase();
+        return STATUS_DIBATALKAN.equals(norm)
+                || "ditolak".equals(norm)
+                || "batal".equals(norm);
+    }
+
+    /** Cek apakah transaksi masih menunggu pembayaran (format lama & baru) */
+    public static boolean isMenungguBayar(String status) {
+        if (status == null) return false;
+        String norm = status.trim().toLowerCase().replace(" ", "_");
+        return STATUS_MENUNGGU_BAYAR.equals(norm);
+    }
+
+    /** Cek apakah transaksi sudah selesai (format lama "Selesai" maupun baru "selesai") */
+    public static boolean isSelesai(String status) {
+        return status != null && STATUS_SELESAI.equalsIgnoreCase(status.trim());
+    }
+
     /** Label status yang ditampilkan ke user */
     public static String labelStatus(String status) {
         if (status == null) return "–";
-        switch (status) {
+        String norm = status.trim().toLowerCase().replace(" ", "_");
+        switch (norm) {
             case STATUS_MENUNGGU_BAYAR: return "⏳ Menunggu Pembayaran";
             case STATUS_BUKTI_DIKIRIM:  return "📤 Bukti Dikirim";
             case STATUS_BAYAR_OK:       return "✅ Pembayaran Dikonfirmasi";

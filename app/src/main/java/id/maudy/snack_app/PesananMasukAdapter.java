@@ -20,6 +20,7 @@ public class PesananMasukAdapter extends RecyclerView.Adapter<PesananMasukAdapte
     public interface OnPesananClickListener {
         void onAccClick(Transaksi transaksi);
         void onTolakClick(Transaksi transaksi);
+        void onItemClick(Transaksi transaksi);
     }
 
     public PesananMasukAdapter(List<Transaksi> transaksiList, OnPesananClickListener listener) {
@@ -38,7 +39,14 @@ public class PesananMasukAdapter extends RecyclerView.Adapter<PesananMasukAdapte
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Transaksi transaksi = transaksiList.get(position);
         holder.tvNamaProduk.setText(transaksi.namaProduk);
-        holder.tvStatus.setText(transaksi.status);
+        holder.tvStatus.setText(Transaksi.labelStatus(transaksi.status));
+        if (Transaksi.isDibatalkan(transaksi.status)) {
+            holder.tvStatus.setTextColor(0xFFF44336);
+        } else if (Transaksi.isSelesai(transaksi.status)) {
+            holder.tvStatus.setTextColor(0xFF2E7D32);
+        } else {
+            holder.tvStatus.setTextColor(0xFFFF9800);
+        }
         holder.tvTanggal.setText(transaksi.tanggal);
         holder.tvPembeli.setText(holder.itemView.getContext().getString(R.string.label_transaksi_pembeli, transaksi.namaPembeli));
         
@@ -48,11 +56,24 @@ public class PesananMasukAdapter extends RecyclerView.Adapter<PesananMasukAdapte
         }
         holder.tvDetail.setText(detail);
 
-        holder.tvHarga.setText("Penghasilan (" + transaksi.jumlah + "x): " + 
-                holder.itemView.getContext().getString(R.string.label_harga_rp, String.valueOf(transaksi.hargaProduk)));
+        long bersih = transaksi.hargaProduk > 0
+                ? transaksi.hargaProduk
+                : Math.max(0, transaksi.totalBayar - transaksi.biayaAdmin);
+        if (Transaksi.isDibatalkan(transaksi.status)) {
+            holder.tvHarga.setText("Penghasilan Bersih: Rp 0 (Dibatalkan)");
+            holder.tvHarga.setTextColor(0xFFF44336);
+        } else if (Transaksi.isSelesai(transaksi.status)) {
+            holder.tvHarga.setText("Penghasilan Bersih (" + transaksi.jumlah + "x): " +
+                    holder.itemView.getContext().getString(R.string.label_harga_rp, String.valueOf(bersih)));
+            holder.tvHarga.setTextColor(0xFF2E7D32);
+        } else {
+            holder.tvHarga.setText("Estimasi Bersih (" + transaksi.jumlah + "x): " +
+                    holder.itemView.getContext().getString(R.string.label_harga_rp, String.valueOf(bersih)));
+            holder.tvHarga.setTextColor(0xFF757575);
+        }
 
-        // Tampilkan tombol hanya jika status "Menunggu Pembayaran"
-        if ("Menunggu Pembayaran".equals(transaksi.status)) {
+        // Tampilkan tombol ACC/Tolak saat status masih menunggu pembayaran
+        if (Transaksi.isMenungguBayar(transaksi.status)) {
             holder.layoutAksi.setVisibility(View.VISIBLE);
         } else {
             holder.layoutAksi.setVisibility(View.GONE);
@@ -60,6 +81,7 @@ public class PesananMasukAdapter extends RecyclerView.Adapter<PesananMasukAdapte
 
         holder.btnAcc.setOnClickListener(v -> listener.onAccClick(transaksi));
         holder.btnTolak.setOnClickListener(v -> listener.onTolakClick(transaksi));
+        holder.itemView.setOnClickListener(v -> listener.onItemClick(transaksi));
     }
 
     @Override

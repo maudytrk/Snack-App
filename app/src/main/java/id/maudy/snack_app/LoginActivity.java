@@ -46,6 +46,14 @@ public class LoginActivity extends AppCompatActivity {
         btnLogin = findViewById(R.id.btnLogin);
         tvToRegister = findViewById(R.id.tvToRegister);
 
+        TextView tvAkunAdmin = findViewById(R.id.tvAkunAdmin);
+        TextView tvAkunPenjual = findViewById(R.id.tvAkunPenjual);
+        TextView tvAkunPembeli = findViewById(R.id.tvAkunPembeli);
+
+        tvAkunAdmin.setOnClickListener(v -> isiAkunDemo("admin@gmail.com"));
+        tvAkunPenjual.setOnClickListener(v -> isiAkunDemo("penjual1@gmail.com"));
+        tvAkunPembeli.setOnClickListener(v -> isiAkunDemo("pembeli1@gmail.com"));
+
         btnLogin.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -60,6 +68,14 @@ public class LoginActivity extends AppCompatActivity {
                 finish();
             }
         });
+    }
+
+    private void isiAkunDemo(String email) {
+        etEmail.setText(email);
+        etPassword.setText("123456789");
+        etEmail.setError(null);
+        etPassword.setError(null);
+        Toast.makeText(this, "Akun " + email + " terisi", Toast.LENGTH_SHORT).show();
     }
 
     private void loginUser() {

@@ -42,8 +42,15 @@ public class TransaksiAdapter extends RecyclerView.Adapter<TransaksiAdapter.View
         Transaksi t = transaksiList.get(pos);
 
         h.tvNamaProduk.setText(t.namaProduk);
-        // Tampilkan label status yang bersih
+        // Tampilkan label status yang bersih dengan warna sesuai status
         h.tvStatus.setText(Transaksi.labelStatus(t.status));
+        if (Transaksi.isDibatalkan(t.status)) {
+            h.tvStatus.setTextColor(0xFFF44336);
+        } else if (Transaksi.isSelesai(t.status)) {
+            h.tvStatus.setTextColor(0xFF2E7D32);
+        } else {
+            h.tvStatus.setTextColor(0xFFFF9800);
+        }
         h.tvTanggal.setText(t.tanggal);
         h.tvPembeli.setText(h.itemView.getContext()
                 .getString(R.string.label_transaksi_pembeli, t.namaPembeli));
@@ -58,8 +65,17 @@ public class TransaksiAdapter extends RecyclerView.Adapter<TransaksiAdapter.View
 
         if (isAdminView) {
             h.tvAdminFee.setVisibility(View.VISIBLE);
-            h.tvAdminFee.setText(h.itemView.getContext()
-                    .getString(R.string.label_admin_fee_rp, String.valueOf(t.biayaAdmin)));
+            if (Transaksi.isDibatalkan(t.status)) {
+                h.tvAdminFee.setText("Admin: Rp 0 (Dibatalkan)");
+                h.tvAdminFee.setTextColor(0xFFF44336);
+            } else if (Transaksi.isSelesai(t.status)) {
+                h.tvAdminFee.setText(h.itemView.getContext()
+                        .getString(R.string.label_admin_fee_rp, String.valueOf(t.biayaAdmin)));
+                h.tvAdminFee.setTextColor(0xFF2E7D32);
+            } else {
+                h.tvAdminFee.setText("Admin (Proses): Rp " + t.biayaAdmin);
+                h.tvAdminFee.setTextColor(0xFF757575);
+            }
         } else {
             h.tvAdminFee.setVisibility(View.GONE);
         }
